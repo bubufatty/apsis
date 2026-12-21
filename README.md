@@ -2,6 +2,8 @@
 
 A clean-room Modern Fortran (Fortran 2008+) precision orbit determination (OD) and ephemeris propagation engine covering **Near-Earth (LEO/MEO/GNSS)** and **Cislunar** regimes.
 
+> **AI Authorship Disclosure**: This engineering codebase (`Apsis`) was written with **Google Gemini** under the direction and verification of the repository maintainers.
+
 > **完整中文教程（Web GUI + 6 行极简 CLI + 全工况指南）**：请阅读 [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md)。
 
 ## Core Design Principles
