@@ -32,7 +32,7 @@ examples/we0913a_spin_srp_od/
 │   │   └── we0913a_stations_legacy_b54.csv        # Legacy Beijing-54 Xinglong coordinates (datum audit)
 │   ├── astrometry/
 │   │   ├── we0913a_od_295obs.csv                  # Complete 295-obs OD input (184 Chinese Gaia DR3 + 111 public Jan)
-│   │   └── we0913a_domestic_gaia_dr3_minimal.csv  # 414 domestic Gaia DR3 frames (5 telescopes: WCS holdout, SIP, hull flags)
+│   │   └── we0913a_domestic_gaia_dr3_minimal.csv  # 271 domestic Gaia DR3 frames (4 telescopes, no CF25; filter, mag_band, mag_gaia_g)
 │   ├── photometry/
 │   │   ├── we0913a_photometry_209pts.csv          # 209 physically reduced Gaia DR3 photometric points
 │   │   ├── valley_photometry_wgs84_cz3c.json      # Pure observation-domain 3D valley scan (CZ-3C)
@@ -108,7 +108,7 @@ blender --background --python scripts/blender/blender_raytrace_srp_table.py
 The 295 quality-screened optical astrometric observations in `data/astrometry/we0913a_od_295obs.csv` comprise two clearly labeled components (see [`data/README.md`](data/README.md) for full schemas):
 
 1. **184 Chinese four-telescope Gaia DR3 observations (2022 Feb 6–8, acquired and reduced by the authors)**:
-   - Xinglong 2.16 m (`327`, NAOC): 72 positions (`group = xinglong20220206`)
+   - Xinglong 2.16 m (`XL216`, NAOC): 72 positions (`group = xinglong20220206`)
    - Xinglong 60 cm (`XL60`, NAOC): 51 positions (`group = xinglong20220207`)
    - Changchun 1.2 m (`CHANGCHUN`, Changchun Observatory / NAOC): 12 positions (`group = changchun20220207`)
    - Nanshan 1 m NOWT (`N87`, XAO/NAOC): 49 positions (`group = nanshan_1m20220208`)

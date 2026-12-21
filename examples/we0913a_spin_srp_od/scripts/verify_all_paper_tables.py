@@ -61,13 +61,13 @@ def main():
                for r in csv.DictReader((ROOT / "data/stations/we0913a_stations_legacy_b54.csv").open(encoding="utf-8"))}
 
     check_close("XL216 ECEF vs WGS84(40.396034N, 117.574290E, 960m) [m]",
-                float(np.linalg.norm(sta_wgs["327"] - geod_to_ecef(40.396034, 117.574290, 960.0))), 0.0, 0.05)
+                float(np.linalg.norm(sta_wgs["XL216"] - geod_to_ecef(40.396034, 117.574290, 960.0))), 0.0, 0.05)
     check_close("XL60  ECEF vs WGS84(40.396031N, 117.577881E, 945m) [m]",
                 float(np.linalg.norm(sta_wgs["XL60"] - geod_to_ecef(40.396031, 117.577881, 945.0))), 0.0, 0.05)
     check_close("XL216–XL60 ridge baseline [m]",
-                float(np.linalg.norm(sta_wgs["XL60"] - sta_wgs["327"])), 304.8, 1.0)
+                float(np.linalg.norm(sta_wgs["XL60"] - sta_wgs["XL216"])), 304.8, 1.0)
     check_close("Legacy Beijing-54 XL216 datum shift [m]",
-                float(np.linalg.norm(sta_wgs["327"] - sta_b54["327"])), 216.1, 1.0)
+                float(np.linalg.norm(sta_wgs["XL216"] - sta_b54["XL216"])), 216.1, 1.0)
     check_close("Legacy Beijing-54 XL60  datum shift [m]",
                 float(np.linalg.norm(sta_wgs["XL60"] - sta_b54["XL60"])), 303.4, 5.0)
 
