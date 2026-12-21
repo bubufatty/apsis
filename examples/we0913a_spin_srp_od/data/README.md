@@ -33,7 +33,7 @@
 
 ### `we0913a_domestic_gaia_dr3_minimal.csv` (414 domestic Gaia DR3 frames)
 
-Minimal frame-level reduction catalog across the five Chinese telescopes (`XL216`: 75, `XL60`: 61, `CC12`: 12, `NS1M`: 123, `CF25`: 143; regenerated from `WE0913A_unified_dr3_measurements.csv`) including Gaia DR3 `G` magnitude (`mag_g`), out-of-sample 20% WCS holdout residuals (`sigma_wcs_arcsec`), SIP polynomial order (`sip_order`), training star count (`n_ref`), convex-hull flag (`in_hull`), strict quality flag (`usable_strict`), and reduction method (`DR3_WIN`, `DR3_PSFEX`, `DR3_TMPL1D`).
+Minimal frame-level reduction catalog across the five Chinese telescopes (`XL216`: 75, `XL60`: 61, `CC12`: 12, `NS1M`: 123, `CF25`: 143; regenerated from `WE0913A_unified_dr3_measurements.csv`) including instrument filter (`filter`), native-passband calibrated magnitude (`mag_band`: `G` for `Clear`, `R_C` for `R`, `r_SDSS` for `r`, `V_J` for `V`), unified Gaia DR3 `G`-band magnitude (`mag_gaia_g`), out-of-sample 20% WCS holdout residuals (`sigma_wcs_arcsec`), SIP polynomial order (`sip_order`), training star count (`n_ref`), convex-hull flag (`in_hull`), strict quality flag (`usable_strict`), and reduction method (`DR3_WIN`, `DR3_PSFEX`, `DR3_TMPL1D`).
 
 ## 3. Differential Photometry (`data/photometry/`)
 
