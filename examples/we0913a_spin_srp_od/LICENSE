@@ -1,0 +1,34 @@
+MIT License (Code & Scripts) / CC-BY-4.0 (Original Datasets & CZ-3C 3D Model)
+
+Copyright (c) 2026 Ming Shen, Junchi Liu, Liang Ge, Chunhai Bai, and Zhenwei Li
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the software scripts and code in this repository (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+Third-Party & Data Attributions:
+1. Original Chinese four-telescope Gaia DR3 observations, photometry, Blender-built
+   CZ-3C Stage 3 3D mesh, and 201-point SRP force tables are released under
+   Creative Commons Attribution 4.0 International (CC BY 4.0).
+2. The 111 public January 15-20, 2022 optical positions (`group = pseudo-MPEC` in
+   `data/astrometry/we0913a_od_295obs.csv`) originate from Bill Gray's Project Pluto
+   public archive (https://www.projectpluto.com/temp/dscovr.htm) compiling public
+   MPC observatory reports; please attribute Gray (2022) and contributing stations.
+3. The Falcon 9 Stage 2 base mesh (`models_3d/falcon9_stage2/falcon9-stage2.glb`)
+   is derived from the open-source Space Radar project under the MIT License
+   (see `models_3d/LICENSE_SPACERADAR_MIT.txt`).

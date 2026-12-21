@@ -1,0 +1,30 @@
+{
+  "source": "Space Radar (MIT License) falcon9-stage2.glb + Engineering PBR Material Refinement",
+  "objects": [
+    "body",
+    "foil"
+  ],
+  "triangles": 16060,
+  "dimensions_m": [
+    3.8834753036499023,
+    3.8834753036499023,
+    13.829999923706055
+  ],
+  "aspect_ratio_L_over_D": 3.5612431758502145,
+  "engineering_material_triangles": {
+    "mat_f9_white_paint": 3516,
+    "mat_f9_metal_trim": 2944,
+    "mat_f9_thermal_foil": 96,
+    "mat_f9_cfrp_black": 1568,
+    "mat_mvac_niobium_c103": 4352,
+    "mat_dark_cavity": 3584
+  },
+  "engineering_materials": {
+    "mat_f9_white_paint": "SpaceX white epoxy/polyurethane thermal-control paint on Al-Li 2195 tanks (glossy, low roughness)",
+    "mat_f9_metal_trim": "Anodized aluminum alloy raceway brackets, feedlines, and separation ring",
+    "mat_f9_thermal_foil": "Metallic thermal control foil patches",
+    "mat_f9_cfrp_black": "Matte black carbon-fiber composite (CFRP) PAF and aft interstage cone",
+    "mat_mvac_niobium_c103": "Silicide-coated C-103 niobium alloy radiation-cooled Merlin Vacuum nozzle extension",
+    "mat_dark_cavity": "Deep internal cavity of MVac nozzle bell and forward payload adapter"
+  }
+}

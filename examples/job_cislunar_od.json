@@ -1,0 +1,18 @@
+{
+  "workflow": "cislunar_od",
+  "epoch_utc": "2022-01-27T16:34:06.496",
+  "state_frame": "EARTH_RELATIVE_BCRS",
+  "state": [494904223.76226807, -146763619.87304688, -147589903.8580017, 369.28946481566163, 173.44401767386807, 29.88725100666943],
+  "ephemeris": "DE442",
+  "srp_mode": "cannonball",
+  "srp_area_to_mass_m2_per_kg": 0.008834663484374724,
+  "srp_reflectivity": 1.0,
+  "station_file": "examples/data/cislunar/we0913a_stations.csv",
+  "obs_file": "examples/data/cislunar/we0913a_obs.csv",
+  "obs_start_utc": "2022-01-15",
+  "obs_end_utc": "2022-02-08",
+  "time_bias_groups": "xinglong20220206",
+  "forecast_days": 25.0,
+  "output_step_seconds": 3600.0,
+  "gcrs_output": true
+}

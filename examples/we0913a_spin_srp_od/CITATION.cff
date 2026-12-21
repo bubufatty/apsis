@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "Spin-Axis-Resolved Solar Radiation Pressure Orbit Determination of Lunar Impactor WE0913A — Reproducibility Package"
+message: "If you use this dataset, 3D rocket-body models, SRP force tables, or verification scripts, please cite the accompanying manuscript."
+type: dataset
+authors:
+  - family-names: Shen
+    given-names: Ming
+    affiliation: National Astronomical Observatories, Chinese Academy of Sciences (NAOC)
+    email: shenming@nao.cas.cn
+  - family-names: Liu
+    given-names: Junchi
+    affiliation: Changchun Institute of Optics, Fine Mechanics and Physics, Chinese Academy of Sciences (CIOMP)
+  - family-names: Ge
+    given-names: Liang
+    affiliation: National Astronomical Observatories, Chinese Academy of Sciences (NAOC)
+  - family-names: Bai
+    given-names: Chunhai
+    affiliation: Xinjiang Astronomical Observatory, Chinese Academy of Sciences (XAO)
+  - family-names: Li
+    given-names: Zhenwei
+    affiliation: Changchun Observatory, National Astronomical Observatories, Chinese Academy of Sciences
+repository-code: "https://github.com/bubufatty/apsis"
+license: MIT
+keywords:
+  - cislunar space debris
+  - WE0913A
+  - Gaia DR3 astrometry
+  - optical photometry
+  - solar radiation pressure
+  - spin-axis orbit determination
+  - lunar impact prediction

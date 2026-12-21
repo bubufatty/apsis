@@ -1,0 +1,49 @@
+{
+  "schema": "apsis-process-receipt-1",
+  "started_at_utc": "2026-12-20T07:32:36.472481+00:00",
+  "command": [
+    "python",
+    "run_v6_wgs84_core.py"
+  ],
+  "cwd": ".",
+  "timeout_seconds": null,
+  "status": "succeeded",
+  "production_certified": false,
+  "timing_scope": "one command including its children; not inferred OD/forecast stage times",
+  "host": "AMD5950X",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "inputs": [
+    {
+      "path": "v4_xl60_strict\\cislunar_obs_v4_xl60.csv",
+      "sha256": "b223dd6c8fbc154131db045dd0d005397c3169dc7bcf719b6e7eeb1681009f7b"
+    },
+    {
+      "path": "models_3d\\srp_tables\\cz3c_eng_preset_srp.csv",
+      "sha256": "78a63d087f88fbd7cb5238082175f74a1c88df465f75c5d170fd9f4909140932"
+    },
+    {
+      "path": "models_3d\\srp_tables\\cz3c_phot_opt_srp.csv",
+      "sha256": "269be0e82f50c945dc22b37b3d24bd0f1a837d7e74b14e8249bb586a285288e2"
+    },
+    {
+      "path": "models_3d\\srp_tables\\falcon9_phot_opt_srp.csv",
+      "sha256": "bc43d11da0d102b077031882970444f01f2be05e5c147b261241b9cd8114a49a"
+    }
+  ],
+  "input_inventory_complete": false,
+  "environment": {},
+  "source": {
+    "repository": "apsis (unpublished)",
+    "head": "52c924f570c9d1161801a9df4b7e70022cfef4ba",
+    "tracked_diff_sha256": "47cdf21cafcbaf9a835cf10c98757e84c8324caf4534394311250b3db7522e8e",
+    "snapshot_complete": false,
+    "note": "tracked diff digest excludes untracked files; explicit --input hashes supplement it"
+  },
+  "recorder_sha256": "96f8dc7b4c5bebea3b783c5094198f2e1175c9b72526958a77265bb8988d18b5",
+  "preparation_seconds": 0.43348650028929114,
+  "pid": 23256,
+  "returncode": 0,
+  "command_seconds": 2702.7917410000227,
+  "finished_at_utc": "2026-12-20T08:17:39.699808+00:00",
+  "total_seconds": 2703.2273460002616
+}

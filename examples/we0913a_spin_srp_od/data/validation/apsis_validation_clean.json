@@ -1,0 +1,30 @@
+{
+  "cj5_28d_sameframe_bcrs": {
+    "ca_utc": "2022-02-10T10:00:00",
+    "ca_dist_km": 46242.681455004014,
+    "ca_diff_m": 7.726119550212878,
+    "rms_28d_m": 226.80803264440283,
+    "max_28d_m": 542.328699284226,
+    "end_28d_m": 542.328699284226
+  },
+  "cj5_4tel_wgs84_od": {
+    "n_obs": 244,
+    "sites": [
+      "327 (XL216 WGS84)",
+      "XL60 (WGS84)",
+      "CHANGCHUN (WGS84)",
+      "N87 (WGS84)"
+    ],
+    "ast_rms_mas": 1.3788078931760002,
+    "epoch_utc": "2022-02-10T12:00:00",
+    "epoch_r_earth_km": 55843.04242657691,
+    "epoch_pos_err_m": 1.9416894525899742,
+    "epoch_vel_err_mms": 0.25991962755645254,
+    "forecast_12d_rms_m": 347.36769048470603,
+    "forecast_12d_end_m": 631.29868366457
+  },
+  "we0913a_roundtrip_71d": {
+    "pos_closure_mm": 0.9667680235131623,
+    "vel_closure_ums": 0.0009376114052805509
+  }
+}

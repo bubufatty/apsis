@@ -1,0 +1,49 @@
+{
+  "schema": "apsis-process-receipt-1",
+  "started_at_utc": "2026-12-20T07:57:25.957727+00:00",
+  "command": [
+    "python",
+    "run_v6_wgs84_closed_loop.py"
+  ],
+  "cwd": ".",
+  "timeout_seconds": null,
+  "status": "succeeded",
+  "production_certified": false,
+  "timing_scope": "one command including its children; not inferred OD/forecast stage times",
+  "host": "AMD5950X",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "inputs": [
+    {
+      "path": "v6_wgs84_final\\we0913a_stations_wgs84.csv",
+      "sha256": "70fc588e056815573f6fbf22e49d4f1e909cca7e09bee3c28bbc57810746d73e"
+    },
+    {
+      "path": "v4_xl60_strict\\cislunar_obs_v4_xl60.csv",
+      "sha256": "b223dd6c8fbc154131db045dd0d005397c3169dc7bcf719b6e7eeb1681009f7b"
+    },
+    {
+      "path": "models_3d\\valley_scan_wgs84\\valley_photometry_wgs84_cz3c.json",
+      "sha256": "7624713c325983730b383e57ad0af70b3c3397364e6ca45c8c9c7b7f2e397df3"
+    },
+    {
+      "path": "models_3d\\valley_scan_wgs84\\valley_photometry_wgs84_falcon9.json",
+      "sha256": "467cfb5469b2fc278ea1f2107315cc1c46c23692969f03bde6c3d8a3437218f1"
+    }
+  ],
+  "input_inventory_complete": false,
+  "environment": {},
+  "source": {
+    "repository": "apsis (unpublished)",
+    "head": "52c924f570c9d1161801a9df4b7e70022cfef4ba",
+    "tracked_diff_sha256": "47cdf21cafcbaf9a835cf10c98757e84c8324caf4534394311250b3db7522e8e",
+    "snapshot_complete": false,
+    "note": "tracked diff digest excludes untracked files; explicit --input hashes supplement it"
+  },
+  "recorder_sha256": "96f8dc7b4c5bebea3b783c5094198f2e1175c9b72526958a77265bb8988d18b5",
+  "preparation_seconds": 0.4512161002494395,
+  "pid": 65500,
+  "returncode": 0,
+  "command_seconds": 2630.836185900029,
+  "finished_at_utc": "2026-12-20T08:41:17.247353+00:00",
+  "total_seconds": 2631.2896452001296
+}

@@ -1,0 +1,9 @@
+{
+  "workflow": "forecast",
+  "regime": "near-earth",
+  "satellite_id": "SENTINEL-3A",
+  "epoch_utc": "2026-05-19T23:59:42.000Z",
+  "state": [4127057.038488, 1166216.864534, -5768689.778212, -5057.669477, -3358.224683, -4300.309951],
+  "forecast_days": 6.0,
+  "output_step_seconds": 120.0
+}

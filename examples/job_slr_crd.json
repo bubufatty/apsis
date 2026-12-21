@@ -1,0 +1,9 @@
+{
+  "workflow": "slr_crd",
+  "satellite_id": "LAGEOS-1",
+  "obs_file": "examples/data/slr/lageos1_20260104_2d.np2",
+  "epoch_utc": "2026-01-03T23:58:00.000Z",
+  "state": [1401548.383028, 5212344.226290, 11018305.120892, 3436.525840, -4254.667158, 1602.252283],
+  "forecast_days": 7.0,
+  "output_step_seconds": 300.0
+}
