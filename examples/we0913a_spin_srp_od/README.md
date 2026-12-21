@@ -32,7 +32,7 @@ examples/we0913a_spin_srp_od/
 │   │   └── we0913a_stations_legacy_b54.csv        # Legacy Beijing-54 Xinglong coordinates (datum audit)
 │   ├── astrometry/
 │   │   ├── we0913a_od_295obs.csv                  # Complete 295-obs OD input (184 Chinese Gaia DR3 + 111 public Jan)
-│   │   └── we0913a_domestic_gaia_dr3_minimal.csv  # 271 domestic Gaia DR3 frames (WCS holdout, SIP, hull flags)
+│   │   └── we0913a_domestic_gaia_dr3_minimal.csv  # 414 domestic Gaia DR3 frames (5 telescopes: WCS holdout, SIP, hull flags)
 │   ├── photometry/
 │   │   ├── we0913a_photometry_209pts.csv          # 209 physically reduced Gaia DR3 photometric points
 │   │   ├── valley_photometry_wgs84_cz3c.json      # Pure observation-domain 3D valley scan (CZ-3C)
