@@ -31,7 +31,7 @@ examples/we0913a_spin_srp_od/
 │   │   ├── we0913a_stations_wgs84.csv             # Table 1: True-WGS84 per-dome coordinates (+ MPC sites)
 │   │   └── we0913a_stations_legacy_b54.csv        # Legacy Beijing-54 Xinglong coordinates (datum audit)
 │   ├── astrometry/
-│   │   ├── we0913a_od_295obs.csv                  # Complete 295-obs OD input (184 Chinese Gaia DR3 + 111 public Jan)
+│   │   ├── we0913a_od_296obs.csv                  # Complete 296-obs v7 OD input (185 Chinese Gaia DR3 + 111 public Jan)
 │   │   └── we0913a_domestic_gaia_dr3_minimal.csv  # 271 domestic Gaia DR3 frames (4 telescopes, no CF25; filter, mag_band, mag_gaia_g)
 │   ├── photometry/
 │   │   ├── we0913a_photometry_209pts.csv          # 209 physically reduced Gaia DR3 photometric points
@@ -48,8 +48,8 @@ examples/we0913a_spin_srp_od/
 │   ├── falcon9_stage2/                            # Space Radar MIT base + engineering-PBR Falcon 9 Stage 2 (16,060 tris)
 │   └── srp_tables/                                # 9 exact 201-point Blender BVH spin-averaged (alpha(c), beta(c)) CSVs
 ├── results/
-│   ├── summary_v6_core.json                       # Cannonball, Sun-RTN, Free Spin-Cyl (L/D=3..6), clock audit
-│   ├── summary_v6_closed_loop.json                # All 8 closed-loop 3D-SRP variants (CZ-3C & Falcon 9)
+│   ├── summary_v7_od.json                         # v7 unified Gaia DR3 OD summary (Cannonball, Sun-RTN, Cylinder, 3D-SRP)
+│   ├── sldem2015_impacts_v7.json                  # SLDEM2015 lunar DEM impact coordinates & offsets (v7, N=296)
 │   ├── covariance_ellipses.json                   # Propagated 7x7 and 9x9 lunar impact formal error ellipses
 │   ├── solutions/                                 # Full Apsis JSON solutions (parameters & formal covariance)
 │   ├── residuals/                                 # Per-observation post-fit astrometric residual CSVs (Table 5, Fig. 2)
@@ -121,14 +121,14 @@ The 295 quality-screened optical astrometric observations in `data/astrometry/we
 
 ## Key Quantitative Benchmarks Reproduced by This Package
 
-| Benchmark / Model (True WGS84 Per-Dome, 295 obs) | $\chi^2$ / dof | Offline LROC Offset | Notes |
-| :--- | :---: | :---: | :--- |
-| Cannonball SRP baseline | 536.32 / 582 | 6.015 km | $15.9\sigma$ outside $0.80\times 0.09$\,km ellipse |
-| Constant Sun-RTN empirical | 462.15 / 579 | 8.112 km | $\Delta\chi^2 = -74.16$ ($>8\sigma$ transverse SRP) |
-| Free smooth spin-cylinder ($L/D \in [3,6]$) | 462.37–462.45 / 580 | 3.50–3.76 km | Spread 0.44 km; $3.01\times 0.20$\,km ellipse |
-| **Closed-loop 3D-SRP (CZ-3C Stage 3, 4 variants)** | 465.08–466.07 / 580 | **1.004–1.364 km** | East: $+0.29$ to $+1.24$\,km ($0.368$\,mag 3D phot.) |
-| **Closed-loop 3D-SRP (Falcon 9 Stage 2, 4 variants)** | 465.30–466.67 / 580 | **1.405–1.639 km** | East: $-0.86$ to $-1.17$\,km ($0.391$\,mag 3D phot.) |
-| **Independent `Apsis` validation vs. JPL Horizons** | 2022 CJ5 ($N=244$) | **1.94 m / 1.38 mas** | 4 Table-1 WGS84 domes; `<0.02 mas` inter-dome; `0.97 mm` 71 d round-trip |
+| Benchmark / Model (True WGS84 Per-Dome, v7 `N=296`) | $\chi^2$ / dof | Sphere LROC | SLDEM2015 DEM LROC |
+| :--- | :---: | :---: | :---: |
+| Cannonball SRP baseline | 505.27 / 584 | 6.125 km | 5.621 km |
+| Constant Sun-RTN empirical | 435.77 / 581 | 8.098 km | 7.534 km |
+| Free smooth spin-cylinder ($L/D \in [3,6]$) | 436.03–436.14 / 582 | 3.425–3.682 km | 2.948–3.214 km |
+| **Closed-loop 3D-SRP (CZ-3C Stage 3, 4 variants)** | 439.23–440.27 / 582 | **1.016–1.381 km** | **0.616–0.907 km** |
+| **Closed-loop 3D-SRP (Falcon 9 Stage 2, 4 variants)** | 439.17–440.76 / 582 | **1.406–1.630 km** | **1.497–1.766 km** |
+| **Independent `Apsis` validation vs. JPL Horizons** | 2022 CJ5 ($N=244$) | **1.94 m / 1.38 mas** | `<0.02 mas` inter-dome; `0.97 mm` 71 d round-trip |
 
 ---
 

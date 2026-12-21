@@ -13,7 +13,7 @@
 
 ## 2. Optical Astrometry (`data/astrometry/`)
 
-### `we0913a_od_295obs.csv` (295 quality-screened OD observations)
+### `we0913a_od_296obs.csv` (296 quality-screened v7 OD observations)
 
 | Column | Unit / Type | Description |
 | :--- | :--- | :--- |
@@ -26,8 +26,8 @@
 | `group` | string | Observing arc identifier |
 
 **Explicit Provenance of the Two Subsets:**
-- **184 domestic Gaia DR3 observations (2022 Feb 6–8, authors' original data)**:
-  - `xinglong20220206` (`XL216`, 72 obs), `xinglong20220207` (`XL60`, 51 obs), `changchun20220207` (`CHANGCHUN`, 12 obs), `nanshan_1m20220208` (`N87`, 49 obs).
+- **185 domestic Gaia DR3 observations (2022 Feb 6–8, authors' original data)**:
+  - `xinglong20220206` (`XL216`, 72 obs), `xinglong20220207` (`XL60`, 52 obs), `changchun20220207` (`CHANGCHUN`, 12 obs), `nanshan_1m20220208` (`N87`, 49 obs).
 - **111 public January anchor observations (2022 Jan 15–20, `group = pseudo-MPEC`)**:
   - **Source**: Publicly compiled optical astrometry archived by **Bill Gray (Project Pluto)** at <https://www.projectpluto.com/temp/dscovr.htm> (original MPC-format public reports from observatories `104`, `204`, `718`, `970`, `C95`, `J57`, `J95`, `K19`, and `L34`). Included with full attribution so readers can verify the exact 295-observation arc without manual format conversion.
 
@@ -35,7 +35,7 @@
 
 Minimal frame-level reduction catalog across the four Chinese telescopes used in the paper (`XL216`: 75, `XL60`: 61, `CC12`: 12, `NS1M`: 123; regenerated from `WE0913A_unified_dr3_measurements.csv` with `CF25` excluded) including instrument filter (`filter`), native-passband calibrated magnitude (`mag_band`: `G` for `Clear`, `R_C` for `R`, `r_SDSS` for `r`, `V_J` for `V`), unified Gaia DR3 `G`-band magnitude (`mag_gaia_g`), out-of-sample 20% WCS holdout residuals (`sigma_wcs_arcsec`), SIP polynomial order (`sip_order`), training star count (`n_ref`), convex-hull flag (`in_hull`), strict quality flag (`usable_strict`), and reduction method (`DR3_WIN`, `DR3_PSFEX`, `DR3_TMPL1D`).
 
-> Note: `XL216`, `XL60`, and `NS1M` positions match `we0913a_od_295obs.csv` to `<0.001"`. The 12 `CC12` (`changchun20220207`) rows reflect the latest `DR3_PSFEX` re-reduction (up to `0.93"` RA / `0.74"` Dec vs. the archived `DR3_PSFEX_PLATE` entries retained in `we0913a_od_295obs.csv` and `results/` for exact consistency with Tables 4–6).
+> Note: `we0913a_od_296obs.csv` is the quality-screened v7 unified Gaia DR3 OD subset (with `CF25` excluded) corresponding directly to `results/summary_v7_od.json` and `results/sldem2015_impacts_v7.json`.
 
 ## 3. Differential Photometry (`data/photometry/`)
 

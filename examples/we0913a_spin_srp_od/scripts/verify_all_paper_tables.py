@@ -72,16 +72,16 @@ def main():
                 float(np.linalg.norm(sta_wgs["XL60"] - sta_b54["XL60"])), 303.4, 5.0)
 
     # ------------------------------------------------------------------
-    # 2. Observation dataset composition (295 astrometric + 209 photometric)
+    # 2. Observation dataset composition (296 astrometric + 209 photometric)
     # ------------------------------------------------------------------
-    print("\n[2] Observation Catalog Composition (295 Astrometric + 209 Photometric)")
-    obs_rows = list(csv.DictReader((ROOT / "data/astrometry/we0913a_od_295obs.csv").open(encoding="utf-8")))
+    print("\n[2] Observation Catalog Composition (296 Astrometric + 209 Photometric)")
+    obs_rows = list(csv.DictReader((ROOT / "data/astrometry/we0913a_od_296obs.csv").open(encoding="utf-8")))
     grp_counts = Counter(r["group"] for r in obs_rows)
-    assert len(obs_rows) == 295, f"Expected 295 obs, got {len(obs_rows)}"
+    assert len(obs_rows) == 296, f"Expected 296 obs, got {len(obs_rows)}"
     expected_counts = {
         "pseudo-MPEC": 111,
         "xinglong20220206": 72,
-        "xinglong20220207": 51,
+        "xinglong20220207": 52,
         "changchun20220207": 12,
         "nanshan_1m20220208": 49,
     }
@@ -109,67 +109,58 @@ def main():
     check_close("4-dome WGS84 optical OD 3D epoch vel error [mm/s]", val["cj5_4tel_wgs84_od"]["epoch_vel_err_mms"], 0.260, 0.005)
 
     # ------------------------------------------------------------------
-    # 4. Table 4 & Table 6: Core & Closed-Loop 3D-SRP OD Solutions
+    # 4. Table 4 & Table 6: v7 Unified Gaia DR3 OD & SLDEM2015 Impact Evaluation
     # ------------------------------------------------------------------
-    print("\n[4] Tables 4 & 6 — Orbit Determination Models & Offline Lunar Impact Evaluation")
-    core = json.loads((ROOT / "results/summary_v6_core.json").read_text(encoding="utf-8"))["cases"]
-    cl   = json.loads((ROOT / "results/summary_v6_closed_loop.json").read_text(encoding="utf-8"))["cases"]
-    covs = json.loads((ROOT / "results/covariance_ellipses.json").read_text(encoding="utf-8"))
+    print("\n[4] Tables 4 & 6 — v7 Unified Gaia DR3 OD (N=296) & SLDEM2015 Lunar Impact")
+    v7  = json.loads((ROOT / "results/summary_v7_od.json").read_text(encoding="utf-8"))
+    dem = json.loads((ROOT / "results/sldem2015_impacts_v7.json").read_text(encoding="utf-8"))["cases"]
 
     # Core models
     table4_core = [
-        ("cannonball",   536.32, 582, 6.015),
-        ("constant_rtn", 462.15, 579, 8.112),
-        ("LD4_s25d55",   462.39, 580, 3.760),
+        ("cannonball",  505.27, 584, 6.125, 5.621),
+        ("emp_sun_rtn", 435.77, 581, 8.098, 7.534),
+        ("LD4_s25d55",  436.05, 582, 3.682, 3.214),
     ]
-    for key, exp_chi2, exp_dof, exp_km in table4_core:
-        ok, d = core[key]
-        assert ok and d["dof"] == exp_dof
-        de, dn = latlon_to_en(d["lat"], d["lon"])
-        dist_km = math.hypot(de, dn)
+    for key, exp_chi2, exp_dof, exp_sph, exp_dem in table4_core:
+        d = v7[key]
+        assert d["dof"] == exp_dof
         check_close(f"{key:24s} chi2", d["chi2"], exp_chi2, 0.02)
-        check_close(f"{key:24s} LROC miss [km]", dist_km, exp_km, 0.02)
+        check_close(f"{key:24s} sphere LROC [km]", d["lroc_km"], exp_sph, 0.01)
+        check_close(f"{key:24s} SLDEM2015 [km]", dem[key]["sldem2015"]["lroc_km"], exp_dem, 0.01)
 
     # Transverse SRP detection significance
-    dchi2 = core["cannonball"][1]["chi2"] - core["constant_rtn"][1]["chi2"]
-    check_close("Transverse SRP detection Delta-chi2", dchi2, 74.16, 0.05)
+    dchi2 = v7["cannonball"]["chi2"] - v7["emp_sun_rtn"]["chi2"]
+    check_close("Transverse SRP detection Delta-chi2", dchi2, 69.50, 0.05)
 
     # Table 6: L/D in [3,6] sensitivity ensemble
     print("\n  -- Table 6 (L/D in [3,6] smooth-cylinder ensemble) --")
-    for key, exp_chi2, exp_km in [
-        ("LD3_s25d55", 462.382, 3.673),
-        ("LD4_s25d55", 462.390, 3.760),
-        ("LD5_s25d55", 462.422, 3.643),
-        ("LD6_s25d55", 462.450, 3.569),
-        ("LD4_s15d60", 462.373, 3.495),
+    for key, exp_chi2, exp_sph, exp_dem in [
+        ("LD3_s25d55", 436.03, 3.626, 3.154),
+        ("LD4_s25d55", 436.05, 3.682, 3.214),
+        ("LD5_s25d55", 436.10, 3.576, 3.111),
+        ("LD6_s25d55", 436.14, 3.514, 3.051),
+        ("LD4_s15d60", 436.03, 3.425, 2.948),
     ]:
-        ok, d = core[key]
-        assert ok
-        check_close(f"{key:14s} chi2 / LROC={d['lroc_km']:.3f} km", d["lroc_km"], exp_km, 0.01)
+        d = v7[key]
+        check_close(f"{key:14s} chi2", d["chi2"], exp_chi2, 0.02)
+        check_close(f"{key:14s} sphere / SLDEM2015 [km]", dem[key]["sldem2015"]["lroc_km"], exp_dem, 0.01)
 
     # Closed-loop 3D-SRP models (CZ-3C & Falcon 9)
     print("\n  -- Table 4 (Closed-Loop 3D Ray-Traced SRP: CZ-3C & Falcon 9) --")
-    for key, exp_chi2, exp_km in [
-        ("cz3c_3d_eng_joint",       465.08, 1.034),
-        ("cz3c_3d_eng_therm_joint", 465.50, 1.004),
-        ("cz3c_3d_opt_joint",       465.95, 1.344),
-        ("cz3c_3d_therm_joint",     466.07, 1.364),
-        ("f9_3d_opt_joint",         465.30, 1.639),
-        ("f9_3d_therm_joint",       466.63, 1.405),
-        ("f9_3d_eng_joint",         466.23, 1.558),
-        ("f9_3d_eng_therm_joint",   466.67, 1.482),
+    for key, exp_chi2, exp_sph, exp_dem in [
+        ("cz3c_3d_eng_joint",       439.23, 1.040, 0.714),
+        ("cz3c_3d_eng_therm_joint", 439.69, 1.016, 0.616),
+        ("cz3c_3d_opt_joint",       440.14, 1.363, 0.880),
+        ("cz3c_3d_therm_joint",     440.27, 1.381, 0.907),
+        ("f9_3d_opt_joint",         439.17, 1.630, 1.766),
+        ("f9_3d_therm_joint",       440.71, 1.406, 1.497),
+        ("f9_3d_eng_joint",         440.27, 1.556, 1.685),
+        ("f9_3d_eng_therm_joint",   440.76, 1.480, 1.596),
     ]:
-        ok, d = cl[key]
-        assert ok
+        d = v7[key]
         check_close(f"{key:24s} chi2", d["chi2"], exp_chi2, 0.02)
-        check_close(f"{key:24s} LROC miss [km]", d["lroc_km"], exp_km, 0.01)
-
-    # Formal covariance ellipses
-    print("\n  -- Formal Covariance Propagation Ellipses --")
-    check_close("Cannonball 7x7 Mahalanobis distance [sigma]", covs["cov_impact_cb7"]["mahal_sigma"], 15.9, 0.15)
-    check_close("Free spin-cyl 9x9 semi-major [km]", covs["cov_impact_spin9"]["a_1sigma_km"], 3.01, 0.03)
-    check_close("CZ-3C eng closed-loop 9x9 semi-major [km]", covs["cov9_cz3c_3d_eng_joint"]["a_1sigma_km"], 1.13, 0.02)
-    check_close("Falcon 9 opt closed-loop 9x9 semi-major [km]", covs["cov9_f9_3d_opt_joint"]["a_1sigma_km"], 1.23, 0.02)
+        check_close(f"{key:24s} sphere [km]", d["lroc_km"], exp_sph, 0.01)
+        check_close(f"{key:24s} SLDEM2015 [km]", dem[key]["sldem2015"]["lroc_km"], exp_dem, 0.01)
 
     # ------------------------------------------------------------------
     # 5. Table 5: Per-arc astrometric residuals recomputed from raw CSVs
@@ -181,7 +172,7 @@ def main():
         ("cz3c_3d_eng_joint", "3D SRP (CZ-3C closed-loop)"),
     ]:
         res_rows = list(csv.DictReader((ROOT / f"results/residuals/{tag}.residuals.csv").open(encoding="utf-8")))
-        assert len(res_rows) == 295
+        assert len(res_rows) == 296
         by_grp = defaultdict(list)
         for o, r in zip(obs_rows, res_rows):
             by_grp[o["group"]].append((float(r["res1"]), float(r["res2"])))

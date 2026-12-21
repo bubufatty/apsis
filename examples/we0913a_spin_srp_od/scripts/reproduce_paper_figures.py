@@ -92,8 +92,8 @@ def main():
     sol_ld4  = json.loads((ROOT / "results/solutions/LD4_s25d55.solution.json").read_text())
     sol_cz_j = json.loads((ROOT / "results/solutions/cz3c_3d_eng_joint.solution.json").read_text())
     sol_f9_j = json.loads((ROOT / "results/solutions/f9_3d_opt_joint.solution.json").read_text())
-    core     = json.loads((ROOT / "results/summary_v6_core.json").read_text())["cases"]
-    cl       = json.loads((ROOT / "results/summary_v6_closed_loop.json").read_text())["cases"]
+    v7       = json.loads((ROOT / "results/summary_v7_od.json").read_text())
+    dem      = json.loads((ROOT / "results/sldem2015_impacts_v7.json").read_text())["cases"]
     covs     = json.loads((ROOT / "results/covariance_ellipses.json").read_text())
     tb_xl06  = float(sol_ld4["parameters"][9])
 
@@ -162,9 +162,9 @@ def main():
     plt.close(fig)
 
     # ------------------------------------------------------------------
-    # FIG 2: Astrometry Residuals (295 obs)
+    # FIG 2: Astrometry Residuals (296 obs)
     # ------------------------------------------------------------------
-    obs_rows = list(csv.DictReader((ROOT / "data/astrometry/we0913a_od_295obs.csv").open(encoding="utf-8")))
+    obs_rows = list(csv.DictReader((ROOT / "data/astrometry/we0913a_od_296obs.csv").open(encoding="utf-8")))
     res_cb   = list(csv.DictReader((ROOT / "results/residuals/cannonball.residuals.csv").open(encoding="utf-8")))
     res_sc   = list(csv.DictReader((ROOT / "results/residuals/cz3c_3d_eng_joint.residuals.csv").open(encoding="utf-8")))
     g_cb, g_sc = defaultdict(list), defaultdict(list)
@@ -398,12 +398,12 @@ def main():
         ax.add_patch(Ellipse(center, width=2*math.sqrt(ev[1]), height=2*math.sqrt(ev[0]),
                              angle=ang, edgecolor=col, facecolor="none", lw=1.0, ls=ls, zorder=7, label=lbl))
 
-    cb_e, cb_n = latlon_to_en(core["cannonball"][1]["lat"], core["cannonball"][1]["lon"])
+    cb_e, cb_n = dem["cannonball"]["sldem2015"]["de_km"], dem["cannonball"]["sldem2015"]["dn_km"]
     ax.scatter([cb_e], [cb_n], s=46, marker="o", color=C_GRAY, edgecolor="k", lw=0.6, zorder=8,
-               label=f"Cannonball ({math.hypot(cb_e, cb_n):.2f} km, {covs['cov_impact_cb7']['mahal_sigma']:.1f}$\\sigma$)")
+               label=f"Cannonball ({math.hypot(cb_e, cb_n):.2f} km, SLDEM2015)")
     plot_ellipse((cb_e, cb_n), covs["cov_impact_cb7"], C_GRAY, "-")
 
-    emp_e, emp_n = latlon_to_en(core["constant_rtn"][1]["lat"], core["constant_rtn"][1]["lon"])
+    emp_e, emp_n = dem["emp_sun_rtn"]["sldem2015"]["de_km"], dem["emp_sun_rtn"]["sldem2015"]["dn_km"]
     ax.scatter([emp_e], [emp_n], s=44, marker="s", color=C_AMBER, edgecolor="k", lw=0.6, zorder=8,
                label=f"Constant Sun-RTN ({math.hypot(emp_e, emp_n):.2f} km)")
 
@@ -412,21 +412,21 @@ def main():
     ax.scatter([v4_e], [v4_n], s=44, marker="D", facecolors="none", edgecolors=C_GRAY, lw=1.1, zorder=7,
                label=f"Legacy Beijing-54 XL60 ref ({math.hypot(v4_e, v4_n):.2f} km)")
 
-    ld_pts = [latlon_to_en(core[k][1]["lat"], core[k][1]["lon"])
+    ld_pts = [(dem[k]["sldem2015"]["de_km"], dem[k]["sldem2015"]["dn_km"])
               for k in ["LD3_s25d55", "LD4_s25d55", "LD5_s25d55", "LD6_s25d55", "LD4_s15d60"]]
     ax.scatter([p[0] for p in ld_pts], [p[1] for p in ld_pts], s=26, marker="^", color=C_SKY, edgecolor="k", lw=0.45, zorder=9,
                label=f"Free spin-cyl $L/D\\in[3,6]$ ({min(math.hypot(*p) for p in ld_pts):.2f}–{max(math.hypot(*p) for p in ld_pts):.2f} km)")
     plot_ellipse(ld_pts[1], covs["cov_impact_spin9"], C_SKY, "--",
                  rf"Free spin-cyl $9\times9$ $1\sigma$ ({covs['cov_impact_spin9']['a_1sigma_km']:.2f}$\times${covs['cov_impact_spin9']['b_1sigma_km']:.2f} km)", 0.10)
 
-    cz_pts = [latlon_to_en(cl[k][1]["lat"], cl[k][1]["lon"])
+    cz_pts = [(dem[k]["sldem2015"]["de_km"], dem[k]["sldem2015"]["dn_km"])
               for k in ["cz3c_3d_eng_joint", "cz3c_3d_eng_therm_joint", "cz3c_3d_opt_joint", "cz3c_3d_therm_joint"]]
     ax.scatter([p[0] for p in cz_pts], [p[1] for p in cz_pts], s=48, marker="D", color=C_BLUE, edgecolor="k", lw=0.6, zorder=11,
                label=f"CZ-3C 3D closed-loop ({min(math.hypot(*p) for p in cz_pts):.2f}–{max(math.hypot(*p) for p in cz_pts):.2f} km)")
     plot_ellipse(cz_pts[0], covs["cov9_cz3c_3d_eng_joint"], C_BLUE, "-",
                  rf"CZ-3C closed-loop $1\sigma$ ({covs['cov9_cz3c_3d_eng_joint']['a_1sigma_km']:.2f}$\times${covs['cov9_cz3c_3d_eng_joint']['b_1sigma_km']:.2f} km)", 0.16)
 
-    f9_pts = [latlon_to_en(cl[k][1]["lat"], cl[k][1]["lon"])
+    f9_pts = [(dem[k]["sldem2015"]["de_km"], dem[k]["sldem2015"]["dn_km"])
               for k in ["f9_3d_opt_joint", "f9_3d_therm_joint", "f9_3d_eng_joint", "f9_3d_eng_therm_joint"]]
     ax.scatter([p[0] for p in f9_pts], [p[1] for p in f9_pts], s=50, marker="v", color=C_GREEN, edgecolor="k", lw=0.6, zorder=11,
                label=f"Falcon 9 3D closed-loop ({min(math.hypot(*p) for p in f9_pts):.2f}–{max(math.hypot(*p) for p in f9_pts):.2f} km)")
@@ -435,7 +435,7 @@ def main():
 
     ax.axhline(0, color="k", lw=0.5, ls=":"); ax.axvline(0, color="k", lw=0.5, ls=":")
     ax.set_xlabel("East Offset from LROC Crater (km)"); ax.set_ylabel("North Offset from LROC Crater (km)")
-    ax.set_title("Offline Lunar Impact Evaluation (295 obs, True WGS84 Per-Dome, DE421 ME)")
+    ax.set_title("Offline Lunar Impact Evaluation (v7 296 obs, SLDEM2015 DEM, DE421 ME)")
     ax.set_xlim(-2.6, 9.2); ax.set_ylim(-1.1, 4.9); ax.set_aspect("equal", "box")
     ax.grid(True, ls=":", alpha=0.4); ax.legend(loc="upper left", fontsize=5.3, ncol=2, framealpha=0.94)
     plt.tight_layout()
