@@ -20,14 +20,14 @@ A clean-room Modern Fortran (Fortran 2008+) precision orbit determination (OD) a
 
 ## One-Click Deploy & Verify
 ```bash
-# Windows (PowerShell)
-.\deploy.ps1
+# Linux (Snap package — see snap/README.md for build & install)
+snapcraft && sudo snap install apsis_0.3.0_*.snap --dangerous
+apsis.verify-we0913a
 
-# Linux / macOS
-./deploy.sh
-
-# Or directly with Python (optional: --build, --figures, --gui, --tests)
-python deploy.py
+# Python venv deploy (creates .venv, installs root requirements.txt, verifies WE0913A)
+./deploy.sh        # Linux / macOS
+.\deploy.ps1       # Windows PowerShell
+python deploy.py --build
 ```
 
 ## Quick Start: Build, Web GUI, CLI & Regression

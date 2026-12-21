@@ -1,0 +1,88 @@
+name: apsis
+base: core24
+version: '0.3.0'
+summary: Modern Fortran precision orbit determination and ephemeris propagation engine
+description: |
+  Apsis is a clean-room Modern Fortran (Fortran 2008+) precision orbit
+  determination (OD) and ephemeris propagation engine covering Near-Earth
+  (LEO/MEO/GNSS) and Cislunar regimes.
+
+  Includes Python orchestration tools, a zero-dependency local Web GUI,
+  and the WE0913A spin-axis-resolved 3D-SRP reproducibility example.
+
+  Note: Large external ephemeris and gravity-field binaries (DE430/DE442,
+  EGM2008, GRGM1200A) are not bundled inside the snap. Provide them via
+  --data-root or the APSIS_DATA_ROOT environment variable.
+
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  apsis:
+    command: bin/apsis
+    plugs:
+      - home
+  run:
+    command: bin/python3 $SNAP/share/apsis/tools/apsis_run.py
+    plugs:
+      - home
+      - network
+  gui:
+    command: bin/python3 $SNAP/share/apsis/tools/apsis_gui.py
+    plugs:
+      - home
+      - network
+      - network-bind
+  verify-we0913a:
+    command: bin/apsis-verify-we0913a
+    plugs:
+      - home
+
+parts:
+  apsis-python:
+    plugin: python
+    source: .
+    python-requirements:
+      - requirements.txt
+    build-packages:
+      - python3-dev
+      - build-essential
+      - gfortran
+    stage-packages:
+      - libgfortran5
+      - libgomp1
+    override-build: |
+      craftctl default
+      mkdir -p "$CRAFT_PART_INSTALL/share/apsis"
+      cp -r tools examples data "$CRAFT_PART_INSTALL/share/apsis/" 2>/dev/null || true
+      cat <<'EOF' > "$CRAFT_PART_INSTALL/bin/apsis-verify-we0913a"
+      #!/usr/bin/env sh
+      set -eu
+      EX="$SNAP/share/apsis/examples/we0913a_spin_srp_od"
+      PY="$SNAP/bin/python3"
+      "$PY" "$EX/scripts/verify_all_paper_tables.py"
+      "$PY" "$EX/scripts/reproduce_period_photometry.py"
+      "$PY" "$EX/scripts/verify_srp_tables.py"
+      "$PY" "$EX/scripts/verify_horizons_benchmark.py"
+      EOF
+      chmod +x "$CRAFT_PART_INSTALL/bin/apsis-verify-we0913a"
+
+  apsis-fortran:
+    plugin: nil
+    source: .
+    build-packages:
+      - gfortran
+      - binutils
+      - python3
+    stage-packages:
+      - libgfortran5
+      - libgomp1
+      - libquadmath0
+    override-build: |
+      python3 tools/build_apsis.py --atmosphere nrlmsis21 --portable
+      mkdir -p "$CRAFT_PART_INSTALL/bin"
+      install -m 0755 build/apsis_gfortran/apsis.exe "$CRAFT_PART_INSTALL/bin/apsis"
