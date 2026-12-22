@@ -11,6 +11,7 @@ Usage:
   python scripts/reproduce_period_photometry.py
 """
 import csv
+import datetime as dt
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -18,6 +19,27 @@ import numpy as np
 from scipy.signal import lombscargle
 
 ROOT = Path(__file__).resolve().parents[1]
+C_LIGHT_M_S = 299792458.0
+RANGE_REF_KM = 1.0e5
+
+
+def lambert_phase_function(phase_rad: float) -> float:
+    return (math.sin(phase_rad) + (math.pi - phase_rad) * math.cos(phase_rad)) / math.pi
+
+
+def reduce_photometry_row(row: dict) -> tuple[float, float, float]:
+    """Compute emission time (clock + light-time) and distance+phase reduced magnitude live."""
+    ep = dt.datetime.fromisoformat(row["utc"].strip()).replace(tzinfo=dt.timezone.utc)
+    range_km = float(row["range_km"])
+    light_time_s = (range_km * 1000.0) / C_LIGHT_M_S
+    t_em_unix = ep.timestamp() + float(row["clock_corr_s"]) - light_time_s
+    phi = lambert_phase_function(math.radians(float(row["phase_deg"])))
+    mag_reduced = (
+        float(row["mag_raw"])
+        - 5.0 * math.log10(range_km / RANGE_REF_KM)
+        + 2.5 * math.log10(phi)
+    )
+    return t_em_unix, mag_reduced, float(row["exposure_s"])
 
 
 def fit_fourier(t: np.ndarray, y: np.ndarray, period: float, n_harm: int):
@@ -39,10 +61,23 @@ def main():
     assert len(rows) == 209, f"Expected 209 photometry rows, got {len(rows)}"
 
     by_grp = defaultdict(list)
+    reduced_pts = []
+    max_dt_diff = 0.0
+    max_dm_diff = 0.0
     for r in rows:
-        by_grp[r["group"]].append((float(r["t_em_unix"]), float(r["mag_reduced"]), float(r["exposure_s"])))
+        t_em, mag_red, exp_s = reduce_photometry_row(r)
+        if r.get("t_em_unix"):
+            max_dt_diff = max(max_dt_diff, abs(t_em - float(r["t_em_unix"])))
+        if r.get("mag_reduced"):
+            max_dm_diff = max(max_dm_diff, abs(mag_red - float(r["mag_reduced"])))
+        by_grp[r["group"]].append((t_em, mag_red, exp_s))
+        reduced_pts.append(t_em)
 
-    t0 = min(float(r["t_em_unix"]) for r in rows)
+    print(f"[0] Live Eq. 1 Photometry Reduction (clock + one-way light-time + range + Lambert phase):")
+    print(f"    max |t_em - archived|   = {max_dt_diff:.6f} s")
+    print(f"    max |mag_red - archived|= {max_dm_diff:.6f} mag\n")
+
+    t0 = min(reduced_pts)
     data = {}
     for g, lst in by_grp.items():
         lst.sort(key=lambda x: x[0])
