@@ -75,7 +75,8 @@ def main():
     # 2. Observation dataset composition (296 astrometric + 209 photometric)
     # ------------------------------------------------------------------
     print("\n[2] Observation Catalog Composition (296 Astrometric + 209 Photometric)")
-    obs_rows = list(csv.DictReader((ROOT / "data/astrometry/we0913a_od_296obs.csv").open(encoding="utf-8")))
+    all_rows = list(csv.DictReader((ROOT / "data/we0913a_unified_measurements.csv").open(encoding="utf-8")))
+    obs_rows = [r for r in all_rows if r["use_astrometry"].strip().lower() == "true"]
     grp_counts = Counter(r["group"] for r in obs_rows)
     assert len(obs_rows) == 296, f"Expected 296 obs, got {len(obs_rows)}"
     expected_counts = {
@@ -89,7 +90,7 @@ def main():
         assert grp_counts[g] == exp_n, f"{g}: got {grp_counts[g]}, expected {exp_n}"
         print(f"  [PASS] Astrometry arc {g:20s}: N = {grp_counts[g]}")
 
-    phot_rows = list(csv.DictReader((ROOT / "data/photometry/we0913a_photometry_209pts.csv").open(encoding="utf-8")))
+    phot_rows = [r for r in all_rows if r["use_photometry"].strip().lower() == "true"]
     assert len(phot_rows) == 209, f"Expected 209 photometry rows, got {len(phot_rows)}"
     p_counts = Counter(r["group"] for r in phot_rows)
     for g, exp_n in [("xinglong20220206", 70), ("xinglong20220207", 51),

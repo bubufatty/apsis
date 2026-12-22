@@ -32,11 +32,7 @@ examples/we0913a_spin_srp_od/
 │   ├── stations/
 │   │   ├── we0913a_stations_wgs84.csv             # Table 1: True-WGS84 per-dome coordinates (+ MPC sites)
 │   │   └── we0913a_stations_legacy_b54.csv        # Legacy Beijing-54 Xinglong coordinates (datum audit)
-│   ├── astrometry/
-│   │   ├── we0913a_od_296obs.csv                  # Complete 296-obs v7 OD input (185 Chinese Gaia DR3 + 111 public Jan)
-│   │   └── we0913a_domestic_gaia_dr3_minimal.csv  # 271 domestic Gaia DR3 frames (4 telescopes, no CF25; filter, mag_band, mag_gaia_g)
 │   ├── photometry/
-│   │   ├── we0913a_photometry_209pts.csv          # 209 physically reduced Gaia DR3 photometric points
 │   │   ├── valley_photometry_wgs84_cz3c.json      # Pure observation-domain 3D valley scan (CZ-3C)
 │   │   ├── valley_photometry_wgs84_falcon9.json   # Pure observation-domain 3D valley scan (Falcon 9)
 │   │   └── raytrace_fit_summary.json              # Unified 4-night 3D ray-traced lightcurve summary

@@ -164,7 +164,8 @@ def main():
     # ------------------------------------------------------------------
     # FIG 2: Astrometry Residuals (296 obs)
     # ------------------------------------------------------------------
-    obs_rows = list(csv.DictReader((ROOT / "data/astrometry/we0913a_od_296obs.csv").open(encoding="utf-8")))
+    all_rows = list(csv.DictReader((ROOT / "data/we0913a_unified_measurements.csv").open(encoding="utf-8")))
+    obs_rows = [r for r in all_rows if r["use_astrometry"].strip().lower() == "true"]
     res_cb   = list(csv.DictReader((ROOT / "results/residuals/cannonball.residuals.csv").open(encoding="utf-8")))
     res_sc   = list(csv.DictReader((ROOT / "results/residuals/cz3c_3d_eng_joint.residuals.csv").open(encoding="utf-8")))
     g_cb, g_sc = defaultdict(list), defaultdict(list)
@@ -207,7 +208,7 @@ def main():
     # ------------------------------------------------------------------
     # FIG 3: Periodogram & Phase-Folded Photometry (N=209)
     # ------------------------------------------------------------------
-    phot_rows = list(csv.DictReader((ROOT / "data/photometry/we0913a_photometry_209pts.csv").open(encoding="utf-8")))
+    phot_rows = [r for r in all_rows if r["use_photometry"].strip().lower() == "true"]
     p_by_g = defaultdict(list)
     for r in phot_rows:
         p_by_g[r["group"]].append((float(r["t_em_unix"]), float(r["mag_reduced"])))
