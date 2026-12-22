@@ -12,8 +12,9 @@ module apsis_cislunar_od
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use, intrinsic :: iso_fortran_env, only: error_unit, output_unit
   use apsis_kinds, only: ik => i32, rk => r64
-  use apsis_ksg, only: ksg_options_t, ksg_result_t, ksg_propagate_targets, ksg_status_ok, &
-      ksg_status_rhs_failed
+  use apsis_angles_iod, only: angles_iod_from_apsis_obs, angles_iod_result_t
+  use apsis_ksg, only: ksg_options_t, ksg_propagate, ksg_propagate_targets, ksg_result_t, &
+      ksg_status_ok, ksg_status_rhs_failed
   use apsis_cislunar, only: apsis_cislunar_accel, apsis_cislunar_initial_state, &
       apsis_cislunar_load, apsis_cislunar_model_t, configure_spinning_cylinder_srp, &
       load_spinning_srp_table, set_spinning_cylinder_axis, export_cislunar_gcrs_csv, sun_rtn_basis
@@ -48,6 +49,14 @@ module apsis_cislunar_od
   public :: run_apsis_cislunar_od_cli
 
 contains
+
+  subroutine ksg_state_cb(time, position, velocity, acceleration, status)
+    real(rk), intent(in) :: time, position(:), velocity(:)
+    real(rk), intent(out) :: acceleration(:)
+    integer(ik), intent(out) :: status
+    call apsis_cislunar_accel(active_model, time, position(1:3), velocity(1:3), &
+        acceleration(1:3), status)
+  end subroutine ksg_state_cb
 
   subroutine ksg_var_cb(time, position, velocity, acceleration, status)
     real(rk), intent(in) :: time, position(:), velocity(:)
@@ -148,7 +157,9 @@ contains
     type(time_conversion_result_t) :: conv, tai_i, utc_i
     type(calendar_result_t) :: cal
     type(ksg_options_t) :: ksg_opt
-    type(ksg_result_t) :: ksg_fwd, ksg_bwd, ksg_fwd_try, ksg_bwd_try, ksg_fc
+    type(ksg_result_t) :: ksg_fwd, ksg_bwd, ksg_fwd_try, ksg_bwd_try, ksg_fc, ksg_iod
+    type(angles_iod_result_t) :: iod_res
+    logical :: auto_iod_mode
     integer(ik) :: u_in, u_out, ios, n_obs, n_fwd, n_bwd, n_rows, np_dyn, np_tot, m_var, dof_val
     integer(ik) :: idx_srp, idx_spin, idx_emp, n_bias, iter, i, j, k, n_fc, n_fc_valid, n_back, cnt_b
     logical :: ok, converged, exists, srp_on, cyl_on, spin_on, emp_on, has_gnss, epoch_clk, seed_clocks
@@ -160,6 +171,12 @@ contains
     read(u_in, nml=cislunar_od, iostat=ios)
     close(u_in)
     if (ios /= 0) call fail_msg('failed reading &cislunar_od namelist')
+    auto_iod_mode = all(state == 0.0_rk)
+    if (auto_iod_mode) then
+      if (len_trim(initial_state_source) == 0) initial_state_source = 'auto_gauss_angles_iod'
+      if (len_trim(initial_state_cutoff_utc) == 0) initial_state_cutoff_utc = epoch_utc
+      initial_state_from_arc_observations = .true.
+    end if
     if (len_trim(initial_state_source) == 0 .or. len_trim(initial_state_cutoff_utc) == 0) &
         call fail_msg('initial_state_source and initial_state_cutoff_utc are required')
 
@@ -206,7 +223,9 @@ contains
       end if
     end if
     model%include_empirical = emp_on
-    call apsis_cislunar_initial_state(model, state_frame, state, q0, v0)
+    if (.not. auto_iod_mode) then
+      call apsis_cislunar_initial_state(model, state_frame, state, q0, v0)
+    end if
 
     if (len_trim(station_file) > 0) then
       call load_stations_unified_csv(station_file, stations)
@@ -241,6 +260,37 @@ contains
 
     call prepare_obs_kinematics(obs, stations, obs_frame_bcrs_rel, model%eop%table, &
         model%ephemeris%value, model%tdb_start, .false., n_rows)
+
+    if (auto_iod_mode) then
+      call angles_iod_from_apsis_obs(obs, n_obs, model%earth_gm, model%eop%table, iod_res, &
+          min_radius_m=6378136.3_rk, max_radius_m=2.0e9_rk)
+      if (.not. iod_res%valid) then
+        call fail_msg('initial state not provided and auto angles-only IOD failed: ' // trim(iod_res%message))
+      end if
+      if (abs(iod_res%epoch_s) > 1.0e-6_rk) then
+        ksg_opt%step_seconds = 60.0_rk
+        ksg_opt%order = 14_ik
+        ksg_opt%compensated = .true.
+        model%include_empirical = .false.
+        active_model => model
+        call ksg_propagate(iod_res%epoch_s, iod_res%position_m, iod_res%velocity_m_per_s, &
+            0.0_rk, ksg_state_cb, ksg_opt, ksg_iod)
+        nullify(active_model)
+        model%include_empirical = emp_on
+        if (.not. ksg_iod%valid .or. ksg_iod%status /= ksg_status_ok) then
+          call fail_msg('auto angles-only IOD succeeded, but propagation back to epoch_utc failed')
+        end if
+        q0 = ksg_iod%final_position
+        v0 = ksg_iod%final_velocity
+      else
+        q0 = iod_res%position_m
+        v0 = iod_res%velocity_m_per_s
+      end if
+      write(output_unit, '(A,3(1X,I0),A,ES12.5,A,ES12.5,A,I0)') &
+          'AUTO_IOD source=gauss_angles_iod obs_idx=', iod_res%triplet_obs_indices, &
+          ' r0_m=', norm2(q0), ' v0_m_s=', norm2(v0), &
+          ' refine_iters=', iod_res%refine_iterations_used
+    end if
 
     ! Causal cutoff checks
     if (len_trim(cutoff_utc) > 0) then

@@ -27,3 +27,8 @@ main = "apsis.f90"
 name = "test_apsis_ksg"
 source-dir = "test"
 main = "test_apsis_ksg.f90"
+
+[[test]]
+name = "test_apsis_angles_iod"
+source-dir = "test"
+main = "test_apsis_angles_iod.f90"

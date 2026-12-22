@@ -13,7 +13,9 @@ module apsis_slr_od
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use, intrinsic :: iso_fortran_env, only: error_unit, output_unit
   use apsis_kinds, only: ik => i32, rk => r64
-  use apsis_ksg, only: ksg_options_t, ksg_result_t, ksg_propagate_targets, ksg_status_ok
+  use apsis_angles_iod, only: angles_iod_from_apsis_obs, angles_iod_result_t
+  use apsis_ksg, only: ksg_options_t, ksg_propagate, ksg_propagate_targets, ksg_result_t, &
+      ksg_status_ok
   use apsis_attitude, only: evaluate_attitude_table
   use apsis_gnss_antex, only: gnss_rx_pco_if_m
   use apsis_near_earth, only: apsis_near_earth_accel, apsis_near_earth_configure_box_wing, &
@@ -200,6 +202,9 @@ contains
     type(apsis_obs_t), allocatable :: obs(:), extra_obs(:)
     type(apsis_gnss_context_t) :: gnss_ctx
     type(apsis_obs_bias_catalog_t) :: bias_cat
+    type(angles_iod_result_t) :: iod_res
+    type(ksg_options_t) :: iod_ksg_opt
+    type(ksg_result_t) :: iod_ksg_res
     integer(ik) :: u_in, ios, n_obs, n_rows
     real(rk) :: body_off(3)
     logical :: ok, exists, has_gnss, epoch_clk
@@ -308,6 +313,35 @@ contains
 
     call prepare_obs_kinematics(obs, stations, obs_frame_gcrs, model%eop_table, &
         model%ephemeris%value, model%tt_start, include_tides, n_rows)
+
+    if (all(state == 0.0_rk)) then
+      call angles_iod_from_apsis_obs(obs, n_obs, model%earth_gm, model%eop_table, iod_res)
+      if (.not. iod_res%valid) then
+        call fail_msg('initial state not provided and auto angles-only IOD failed: ' // trim(iod_res%message))
+      end if
+      if (abs(iod_res%epoch_s) > 1.0e-6_rk) then
+        iod_ksg_opt%step_seconds = 60.0_rk
+        iod_ksg_opt%order = 14_ik
+        iod_ksg_opt%compensated = .true.
+        model%include_rtn = .false.
+        active_model => model
+        call ksg_propagate(iod_res%epoch_s, iod_res%position_m, iod_res%velocity_m_per_s, &
+            0.0_rk, ksg_state_cb, iod_ksg_opt, iod_ksg_res)
+        nullify(active_model)
+        if (.not. iod_ksg_res%valid .or. iod_ksg_res%status /= ksg_status_ok) then
+          call fail_msg('auto angles-only IOD succeeded, but propagation back to epoch_utc failed')
+        end if
+        state(1:3) = iod_ksg_res%final_position
+        state(4:6) = iod_ksg_res%final_velocity
+      else
+        state(1:3) = iod_res%position_m
+        state(4:6) = iod_res%velocity_m_per_s
+      end if
+      write(output_unit, '(A,3(1X,I0),A,ES12.5,A,ES12.5,A,I0)') &
+          'AUTO_IOD source=gauss_angles_iod obs_idx=', iod_res%triplet_obs_indices, &
+          ' r0_m=', norm2(state(1:3)), ' v0_m_s=', norm2(state(4:6)), &
+          ' refine_iters=', iod_res%refine_iterations_used
+    end if
 
     call build_obs_bias_catalog(obs, range_bias_groups, doppler_bias_groups, time_bias_groups, &
         vlbi_clock_groups, gnss_clock_mode, estimate_gnss_amb, bias_cat, &
