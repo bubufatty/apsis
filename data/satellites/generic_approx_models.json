@@ -1,0 +1,42 @@
+{
+  "schema": "apsis-generic-approx-models-v1",
+  "models": {
+    "SPHERE": {
+      "description": "通用球形/Cannonball 近似模型（各向同性光压与阻力截面积）",
+      "mass_kg": 500.0,
+      "srp_area_m2": 2.0,
+      "erp_area_m2": 2.0,
+      "drag_area_m2": 2.0,
+      "reflectivity": 1.2,
+      "drag_coefficient": 2.2,
+      "include_drag": true,
+      "gravity_degree": 60
+    },
+    "BOX_WING_6PLUS2": {
+      "description": "通用 Box-Wing 近似模型（6+2 帆板 + Sentman 自由分子流阻力模板）",
+      "mass_kg": 1000.0,
+      "srp_area_m2": 10.5,
+      "erp_area_m2": 6.1,
+      "drag_area_m2": 5.5,
+      "reflectivity": 1.0,
+      "drag_coefficient": 2.2,
+      "srp_shape_model_id": "SENTINEL-3A-MONTENBRUCK-2018-TABLE2-6PLUS2-VISIBLE",
+      "drag_shape_model_id": "SENTINEL-3A-SENTMAN-6PLUS2-V1",
+      "include_drag": true,
+      "gravity_degree": 90
+    },
+    "BOX_WING_6FACE": {
+      "description": "通用 Box-Wing 近似模型（6 面体局部轨道系模板）",
+      "mass_kg": 1500.0,
+      "srp_area_m2": 15.8,
+      "erp_area_m2": 6.43,
+      "drag_area_m2": 3.21,
+      "reflectivity": 1.0,
+      "drag_coefficient": 2.2,
+      "srp_shape_model_id": "HY2A-IDS-CNES-REV19-SIX-FACE-OPTICAL-LOCAL-ORBIT",
+      "drag_shape_model_id": "HY2A-IDS-CNES-REV19-SIX-FACE-OPTICAL-LOCAL-ORBIT",
+      "include_drag": true,
+      "gravity_degree": 90
+    }
+  }
+}

@@ -1223,7 +1223,7 @@ class ApsisHandler(http.server.BaseHTTPRequestHandler):
                         norad_id = int(str(norad_raw).strip())
                     else:
                         cat_entry = apsis_run.load_satellite_entry(REPO_ROOT, sat_id, "") if sat_id else {}
-                        norad_id = cat_entry.get("norad_id") or apsis_run.DEFAULT_NORAD_IDS.get(sat_id.upper())
+                        norad_id = cat_entry.get("norad_id") or apsis_run.load_default_norad_ids(REPO_ROOT).get(sat_id.upper())
                     if not norad_id:
                         self._send_json({"ok": False, "error": "请填写 NORAD 编号或选择目录中的已知卫星"}, 400)
                         return

@@ -21,20 +21,58 @@ import sys
 import urllib.parse
 import urllib.request
 
-DEFAULT_NORAD_IDS = {
-    "SENTINEL-3A": 41335,
-    "SENTINEL-3B": 43437,
-    "HY-2A": 37781,
-    "LAGEOS-1": 8820,
-}
+def load_default_norad_ids(repo_root: pathlib.Path | None = None) -> dict[str, int]:
+    """Load satellite-ID -> NORAD catalog number mappings from data/satellites/norad_ids.csv."""
+    root = repo_root if repo_root is not None else resolve_repo_root()
+    path = root / "data" / "satellites" / "norad_ids.csv"
+    out: dict[str, int] = {}
+    if not path.exists():
+        return out
+    with path.open("r", encoding="utf-8", errors="ignore") as f:
+        for row in csv.DictReader(f):
+            sat = (row.get("satellite_id") or "").strip().upper()
+            nid = (row.get("norad_id") or "").strip()
+            if sat and nid.isdigit():
+                out[sat] = int(nid)
+    return out
 
-# Built-in ITRF coordinates [m] for 150mm optical (.xdd) stations
-BUILTIN_MIXED_STATIONS: dict[str, tuple[float, float, float]] = {
-    "IRAN": (3275426.683776, 4015076.859616, 3708758.425763),
-    "PAKI": (2279585.411559, 5304390.525484, 2701663.245210),
-    "PERU": (1581856.615049, -6038136.258370, -1322721.860732),
-    "CHANGCHUN": (-2669127.298697, 3755634.150672, 4395928.977910),
-}
+
+def load_generic_approx_models(repo_root: pathlib.Path | None = None) -> dict[str, dict]:
+    """Load generic spacecraft approximation templates from data/satellites/generic_approx_models.json."""
+    root = repo_root if repo_root is not None else resolve_repo_root()
+    path = root / "data" / "satellites" / "generic_approx_models.json"
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        models = data.get("models", {})
+        return models if isinstance(models, dict) else {}
+    except Exception:
+        return {}
+
+
+def load_mixed_stations(repo_root: pathlib.Path | None = None) -> dict[str, tuple[float, float, float, str]]:
+    """Load station ITRF XYZ coordinates [m] from data/stations/mixed_stations.csv."""
+    root = repo_root if repo_root is not None else resolve_repo_root()
+    path = root / "data" / "stations" / "mixed_stations.csv"
+    out: dict[str, tuple[float, float, float, str]] = {}
+    if not path.exists():
+        return out
+    with path.open("r", encoding="utf-8", errors="ignore") as f:
+        for row in csv.DictReader(f):
+            code = (row.get("code") or "").strip().upper()
+            if not code:
+                continue
+            try:
+                out[code] = (
+                    float(row["x_m"]),
+                    float(row["y_m"]),
+                    float(row["z_m"]),
+                    (row.get("source") or "MIXED-STATIONS-CSV").strip(),
+                )
+            except (KeyError, ValueError):
+                continue
+    return out
 
 
 def split_multi_paths(raw: str | list[str] | None) -> list[str]:
@@ -48,16 +86,21 @@ def split_multi_paths(raw: str | list[str] | None) -> list[str]:
     return [p.strip() for p in items if p and p.strip()]
 
 
-def _infer_xdd_station(path: pathlib.Path, fields: list[str]) -> str:
+def _infer_xdd_station(path: pathlib.Path, fields: list[str], known_codes: tuple[str, ...]) -> str:
     joined = (str(path) + " " + " ".join(fields[:2])).upper()
-    for code in ("IRAN", "PAKI", "PERU", "CHANGCHUN"):
+    for code in known_codes:
         if code in joined:
             return code
-    return "CHANGCHUN"
+    return known_codes[0] if known_codes else "UNKNOWN"
 
 
-def parse_xdd_records(path: pathlib.Path) -> list[tuple[dt.datetime, str, str, float, float, float, float, str, str]]:
+def parse_xdd_records(
+    path: pathlib.Path,
+    known_codes: tuple[str, ...] = (),
+) -> list[tuple[dt.datetime, str, str, float, float, float, float, str, str]]:
     """Parse 150mm optical .xdd file into unified observation tuples."""
+    if not known_codes:
+        known_codes = tuple(load_mixed_stations().keys())
     rows = []
     for ln in path.read_text(encoding="utf-8", errors="ignore").splitlines():
         f = ln.split()
@@ -67,7 +110,7 @@ def parse_xdd_records(path: pathlib.Path) -> list[tuple[dt.datetime, str, str, f
             ep = dt.datetime(int(f[2]), int(f[3]), int(f[4]), tzinfo=dt.timezone.utc) + dt.timedelta(hours=float(f[5]))
             ra_deg = float(f[6])
             dec_deg = float(f[7])
-            stn = _infer_xdd_station(path, f)
+            stn = _infer_xdd_station(path, f, known_codes)
             rows.append((ep, "RADEC", stn, ra_deg, dec_deg, 2.0, 2.0, "topocentric-j2000", "xdd"))
         except ValueError:
             continue
@@ -266,47 +309,6 @@ def to_posix_rel_or_abs(p: pathlib.Path, repo_root: pathlib.Path) -> str:
         return p.resolve().relative_to(repo_root.resolve()).as_posix()
     except ValueError:
         return p.resolve().as_posix()
-
-
-GENERIC_APPROX_MODELS = {
-    "SPHERE": {
-        "description": "通用球形/Cannonball 近似模型（各向同性光压与阻力截面积）",
-        "mass_kg": 500.0,
-        "srp_area_m2": 2.0,
-        "erp_area_m2": 2.0,
-        "drag_area_m2": 2.0,
-        "reflectivity": 1.2,
-        "drag_coefficient": 2.2,
-        "include_drag": True,
-        "gravity_degree": 60,
-    },
-    "BOX_WING_6PLUS2": {
-        "description": "通用 Box-Wing 近似模型（6+2 帆板 + Sentman 自由分子流阻力模板）",
-        "mass_kg": 1000.0,
-        "srp_area_m2": 10.5,
-        "erp_area_m2": 6.1,
-        "drag_area_m2": 5.5,
-        "reflectivity": 1.0,
-        "drag_coefficient": 2.2,
-        "srp_shape_model_id": "SENTINEL-3A-MONTENBRUCK-2018-TABLE2-6PLUS2-VISIBLE",
-        "drag_shape_model_id": "SENTINEL-3A-SENTMAN-6PLUS2-V1",
-        "include_drag": True,
-        "gravity_degree": 90,
-    },
-    "BOX_WING_6FACE": {
-        "description": "通用 Box-Wing 近似模型（6 面体局部轨道系模板）",
-        "mass_kg": 1500.0,
-        "srp_area_m2": 15.8,
-        "erp_area_m2": 6.43,
-        "drag_area_m2": 3.21,
-        "reflectivity": 1.0,
-        "drag_coefficient": 2.2,
-        "srp_shape_model_id": "HY2A-IDS-CNES-REV19-SIX-FACE-OPTICAL-LOCAL-ORBIT",
-        "drag_shape_model_id": "HY2A-IDS-CNES-REV19-SIX-FACE-OPTICAL-LOCAL-ORBIT",
-        "include_drag": True,
-        "gravity_degree": 90,
-    },
-}
 
 
 def _load_custom_satellite_cache(repo_root: pathlib.Path) -> dict:
@@ -557,8 +559,9 @@ def load_satellite_entry(repo_root: pathlib.Path, sat_id: str, obs_date: str) ->
     if not sat_id or sat_id.upper() == "CUSTOM":
         return {}
     key = sat_id.strip().upper()
-    if key in GENERIC_APPROX_MODELS:
-        return dict(GENERIC_APPROX_MODELS[key])
+    generic_models = load_generic_approx_models(repo_root)
+    if key in generic_models:
+        return dict(generic_models[key])
     cat_path = repo_root / "data" / "satellites" / "catalog.json"
     if cat_path.exists():
         cat = json.loads(cat_path.read_text(encoding="utf-8")).get("satellites", {})
@@ -1623,10 +1626,8 @@ def prepare_multi_obs_to_csv(
                         (row.get("count_s") or "").strip(),
                     ))
 
-    # Parse any CRD files into unified rows and merge station coordinates
-    station_map: dict[str, tuple[float, float, float, str]] = {}
-    for code, xyz in BUILTIN_MIXED_STATIONS.items():
-        station_map[code] = (xyz[0], xyz[1], xyz[2], "BUILTIN-MIXED")
+    # Parse any CRD files into unified rows and merge station coordinates from data/stations/mixed_stations.csv
+    station_map: dict[str, tuple[float, float, float, str]] = load_mixed_stations()
 
     if user_station_csv and user_station_csv.exists():
         with user_station_csv.open("r", encoding="utf-8", errors="ignore") as f:
@@ -1894,7 +1895,7 @@ def build_job(job: dict, repo_root: pathlib.Path, out_dir: pathlib.Path):
                 epoch_utc = epoch_utc or tle_res["epoch_utc"]
             else:
                 cat_tmp = load_satellite_entry(repo_root, sat_id, "") if sat_id else {}
-                norad_id = job.get("norad_id") or cat_tmp.get("norad_id") or DEFAULT_NORAD_IDS.get(sat_id.upper())
+                norad_id = job.get("norad_id") or cat_tmp.get("norad_id") or load_default_norad_ids(repo_root).get(sat_id.upper())
                 if norad_id:
                     _, l1, l2, _ = fetch_celestrak_tle(int(norad_id), repo_root)
                     tle_res = tle_to_gcrs_state(l1, l2, target_utc=epoch_utc)
@@ -2060,7 +2061,7 @@ def build_job(job: dict, repo_root: pathlib.Path, out_dir: pathlib.Path):
                 state = tle_res["state"]
             else:
                 cat_tmp = load_satellite_entry(repo_root, sat_id, "")
-                norad_id = job.get("norad_id") or cat_tmp.get("norad_id") or DEFAULT_NORAD_IDS.get(sat_id.upper())
+                norad_id = job.get("norad_id") or cat_tmp.get("norad_id") or load_default_norad_ids(repo_root).get(sat_id.upper())
                 cpf_ok = False
                 try:
                     import fetch_reference_ephemeris
@@ -2122,7 +2123,7 @@ def build_job(job: dict, repo_root: pathlib.Path, out_dir: pathlib.Path):
                 state = tle_to_gcrs_state(job["tle_line1"], job["tle_line2"], target_utc=epoch_utc)["state"]
             else:
                 cat_tmp = load_satellite_entry(repo_root, sat_id, "") if sat_id else {}
-                norad_id = job.get("norad_id") or cat_tmp.get("norad_id") or DEFAULT_NORAD_IDS.get(sat_id.upper())
+                norad_id = job.get("norad_id") or cat_tmp.get("norad_id") or load_default_norad_ids(repo_root).get(sat_id.upper())
                 cpf_ok = False
                 try:
                     import fetch_reference_ephemeris
