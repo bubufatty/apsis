@@ -66,7 +66,20 @@ examples/we0913a_spin_srp_od/
 
 ---
 
-## Quick Start (Zero Compilation Required)
+## Quick Start
+
+### A. Real End-to-End Orbit Determination & Spin-Axis Solution (from raw observations)
+
+Requires a compiled `apsis` binary and external NASA kernels (`python deploy.py --fetch-data` from the repo root):
+
+```bash
+# Solves rotational period (209 photometry pts), runs Apsis cislunar OD (296 obs + WGS84 domes + 3D-SRP table),
+# and propagates through the 2022-03-04 lunar impact window (no plotting).
+python run_we0913a_od.py --model cz3c_eng
+# Available models: cannonball | free_cylinder | cz3c_eng | cz3c_eng_therm | falcon9_eng | falcon9_eng_therm
+```
+
+### B. Zero-Compilation Archived-Result Verification & Separate Plotting
 
 Install the lightweight Python dependencies (`numpy`, `scipy`, `matplotlib`):
 

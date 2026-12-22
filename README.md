@@ -58,25 +58,30 @@ python tools/apsis_run.py examples/job_s3a_minimal.json --output experiments/s3a
 
 Full reproducibility package accompanying *Spin-Axis-Resolved Solar Radiation Pressure Orbit Determination of Lunar Impactor WE0913A* (Shen et al., 2026, submitted to *Advances in Space Research*). See [`examples/we0913a_spin_srp_od/README.md`](examples/we0913a_spin_srp_od/README.md) for directory structure, data schemas, and citations.
 
-> **零编译即可完整复现论文图表**：下面步骤 1–3 仅依赖 Python（`numpy`, `scipy`, `matplotlib`），无需编译 Fortran 引擎，也无需下载大型外部星历。
-
-#### 1. 安装依赖并运行表格/基准验证（极简独立脚本，不依赖 `apsis_run.py`，不含绘图）
+#### 1. 真正从观测数据重新定轨、解算自转轴并预报（调用 `Apsis` 引擎）
+前置准备：已编译 `apsis` 并通过 `python deploy.py --fetch-data` 下载外部 NASA 星历/月球重力场。
 ```bash
 cd examples/we0913a_spin_srp_od
-pip install -r requirements.txt
 
-# 仅运行数值与表格核验（Tables 1/3/4/5/6、自转周期、3D-SRP 力表、JPL Horizons 基准）
-python reproduce_we0913a.py
-
-# 加 --live-horizons 同时实时抽检 NASA JPL Horizons API
-python reproduce_we0913a.py --live-horizons
+# 从 209 点原始测光 + 296 条天体测量 + 真 WGS84 穹顶 + BVH 3D-SRP 力表直接求解
+# （可选模型：cannonball | free_cylinder | cz3c_eng | cz3c_eng_therm | falcon9_eng | falcon9_eng_therm）
+python run_we0913a_od.py --model cz3c_eng
+# 输出：runs/cz3c_eng/fit.solution.json, fit.residuals.csv, fit.forecast.csv
 ```
 
-#### 2. 独立绘图（Figures 1–6，与计算/核验脚本分离）
+#### 2. 独立绘图（Figures 1–6，与计算/定轨脚本完全分离）
 ```bash
 cd examples/we0913a_spin_srp_od
 python scripts/reproduce_paper_figures.py
 # 输出至 ./reproduced_figures/
+```
+
+#### 3. 零编译归档一致性核验（仅核对归档 JSON/CSV 与论文表格）
+```bash
+cd examples/we0913a_spin_srp_od
+pip install -r requirements.txt
+python reproduce_we0913a.py
+# 加 --live-horizons 可同时实时抽检 NASA JPL Horizons API
 ```
 
 #### 3. 也可逐项单独运行验证脚本
