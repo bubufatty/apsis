@@ -1,0 +1,15 @@
+schema=utopia-reference-data-manifest-v1
+format=utopia-atmosphere-driver-series-v1
+source_filename=drivers.regression.series
+provider=UTOPIA-regression
+model=F10.7-Ap-driver-fixture
+release=fixture-v1
+data_class=fixture
+time_scale=UTC
+interpolation=linear
+units=MJD_UTC,sfu,sfu,Ap
+sha256=2BF5E1D5AB6A5708D7981D33794318D3C61645471FA26E20C83386F35464507E
+upstream_sha256=2BF5E1D5AB6A5708D7981D33794318D3C61645471FA26E20C83386F35464507E
+byte_size=210
+record_count=3
+has_ap_history=true

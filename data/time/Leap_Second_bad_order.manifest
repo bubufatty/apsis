@@ -1,0 +1,17 @@
+schema=utopia-leap-second-manifest-v1
+format=iers-leap-second-dat
+source_filename=Leap_Second_bad_order.dat
+provider=test
+model=TAI-UTC
+release=bad-order
+retrieved_utc=2026-07-25T00:00:00Z
+source_uri=https://example.invalid/bad-order
+byte_size=60
+sha256=51A270A6D2FAA59CA0208A509E91F7F4EBDB2E7CBC8CDB5043038F4D4DCED634
+upstream_sha256=51A270A6D2FAA59CA0208A509E91F7F4EBDB2E7CBC8CDB5043038F4D4DCED634
+conventions=test
+time_scale=UTC
+units=TAI-UTC:second
+valid_from_mjd=41317
+valid_until_mjd=50000
+valid_until_policy=exclusive

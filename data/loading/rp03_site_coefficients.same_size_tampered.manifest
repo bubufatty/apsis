@@ -1,0 +1,15 @@
+schema=utopia-rp03-atmospheric-tide-manifest-v1
+format=utopia-rp03-site-coefficients-v1
+source_filename=rp03_site_coefficients.same_size_tampered.txt
+provider=UTOPIA-regression
+model=RP03-S1S2-site-coefficient-fixture
+release=fixture-v1
+data_class=fixture
+time_scale=UT1
+reference_frame=CM
+units=m
+vector_basis=geocentric-up-east-north
+phase_convention=IERS-TN36-7.19-UT1-midnight
+sha256=7D0BD57EF0D57F4AB084CA95DC21D7633F8D3B437E0433C522C31302E1593226
+byte_size=514
+site_count=2

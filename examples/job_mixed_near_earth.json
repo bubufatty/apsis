@@ -1,0 +1,16 @@
+{
+  "workflow": "mixed_near_earth",
+  "satellite_id": "CUSTOM",
+  "epoch_utc": "2026-11-04T00:00:00.000",
+  "state": [-4588209.81271568, 9938283.14102103, 5465364.87009389, 2962.89175918, -1215.59888339, 4735.32466510],
+  "eop_manifest": "experiments/droa_cislunar_forecast_20261104/eop/finals2000A.20260928.61340-61360.manifest",
+  "station_file": "examples/data/mixed_ne/ne_mixed_stations.csv",
+  "obs_file": "examples/data/mixed_ne/ne_mixed_obs.csv",
+  "include_drag": false,
+  "estimate_cd": false,
+  "estimate_cr": false,
+  "estimate_rtn": false,
+  "gravity_degree": 30,
+  "forecast_days": 0.5,
+  "output_step_seconds": 3600.0
+}

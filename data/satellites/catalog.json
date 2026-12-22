@@ -1,0 +1,104 @@
+{
+  "schema": "apsis-satellite-catalog-v1",
+  "satellites": {
+    "SENTINEL-3A": {
+      "norad_id": 41335,
+      "description": "Sentinel-3A LEO altimetry/EO spacecraft (Montenbruck et al. 2018 6+2 Box-Wing + Sentman GSI)",
+      "srp_area_m2": 10.5,
+      "reflectivity": 1.0,
+      "erp_area_m2": 6.10,
+      "drag_area_m2": 5.5,
+      "drag_coefficient": 2.2,
+      "srp_shape_model_id": "SENTINEL-3A-MONTENBRUCK-2018-TABLE2-6PLUS2-VISIBLE",
+      "drag_shape_model_id": "SENTINEL-3A-SENTMAN-6PLUS2-V1",
+      "gnss_rx_antex_file": "test/data/sentinel3_common/sen20_2412.atx",
+      "gnss_rx_x_body": [0.0, 1.0, 0.0],
+      "gnss_rx_y_body": [1.0, 0.0, 0.0],
+      "gnss_rx_z_body": [0.0, 0.0, -1.0],
+      "include_drag": true,
+      "gravity_degree": 90,
+      "periods": [
+        {
+          "valid_from": "2016-02-16",
+          "valid_until": "2026-01-01",
+          "mass_kg": 1100.094,
+          "gnss_rx_antenna_type": "SEN-3A-GPSA",
+          "antenna_body_offset_m": [1.37000, -0.41300, -0.80400]
+        },
+        {
+          "valid_from": "2026-01-01",
+          "valid_until": "2099-12-31",
+          "mass_kg": 1094.279,
+          "gnss_rx_antenna_type": "SEN-3A-GPSB",
+          "antenna_body_offset_m": [1.36500, -0.01400, -0.80400]
+        }
+      ]
+    },
+    "SENTINEL-3B": {
+      "norad_id": 43437,
+      "description": "Sentinel-3B LEO altimetry/EO spacecraft (6+2 Box-Wing + Sentman GSI)",
+      "srp_area_m2": 10.5,
+      "reflectivity": 1.0,
+      "erp_area_m2": 6.10,
+      "drag_area_m2": 5.5,
+      "drag_coefficient": 2.2,
+      "srp_shape_model_id": "SENTINEL-3A-MONTENBRUCK-2018-TABLE2-6PLUS2-VISIBLE",
+      "drag_shape_model_id": "SENTINEL-3A-SENTMAN-6PLUS2-V1",
+      "gnss_rx_antex_file": "test/data/sentinel3_common/sen20_2412.atx",
+      "gnss_rx_x_body": [0.0, 1.0, 0.0],
+      "gnss_rx_y_body": [1.0, 0.0, 0.0],
+      "gnss_rx_z_body": [0.0, 0.0, -1.0],
+      "include_drag": true,
+      "gravity_degree": 90,
+      "periods": [
+        {
+          "valid_from": "2018-04-25",
+          "valid_until": "2099-12-31",
+          "mass_kg": 1096.333,
+          "gnss_rx_antenna_type": "SEN-3B-GPSA",
+          "antenna_body_offset_m": [1.37600, -0.41600, -0.80600]
+        }
+      ]
+    },
+    "HY-2A": {
+      "norad_id": 37781,
+      "description": "HY-2A ocean dynamic environment satellite (IDS/CNES Rev.19 6-face Box-Wing)",
+      "srp_area_m2": 15.8,
+      "reflectivity": 1.0,
+      "erp_area_m2": 6.43,
+      "drag_area_m2": 3.21,
+      "drag_coefficient": 2.2,
+      "com_offset_m": 0.0,
+      "srp_shape_model_id": "HY2A-IDS-CNES-REV19-SIX-FACE-OPTICAL-LOCAL-ORBIT",
+      "drag_shape_model_id": "HY2A-IDS-CNES-REV19-SIX-FACE-OPTICAL-LOCAL-ORBIT",
+      "include_drag": true,
+      "gravity_degree": 90,
+      "periods": [
+        {
+          "valid_from": "2011-08-16",
+          "valid_until": "2099-12-31",
+          "mass_kg": 1550.0
+        }
+      ]
+    },
+    "LAGEOS-1": {
+      "norad_id": 8820,
+      "description": "LAGEOS-1 geodetic SLR sphere",
+      "srp_area_m2": 0.282743338823,
+      "reflectivity": 1.13,
+      "erp_area_m2": 0.282743338823,
+      "drag_area_m2": 0.282743338823,
+      "drag_coefficient": 2.2,
+      "com_offset_m": 0.251,
+      "include_drag": false,
+      "gravity_degree": 30,
+      "periods": [
+        {
+          "valid_from": "1976-05-04",
+          "valid_until": "2099-12-31",
+          "mass_kg": 406.965
+        }
+      ]
+    }
+  }
+}

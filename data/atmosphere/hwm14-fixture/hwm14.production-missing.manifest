@@ -1,0 +1,22 @@
+# Negative fixture: canonical identity and coefficients, but no payloads.
+schema=utopia-hwm14-package-manifest-v1
+provider=US Naval Research Laboratory
+model=HWM14
+release=HWM14.123114
+data_class=production
+retrieved_utc=2026-08-07T00:00:00Z
+source_uri=https://map.nrl.navy.mil/map/pub/nrl/HWM/HWM14/HWM14_ess224-sup-0002-supinfo/
+license=external package; redistribution not asserted by UTOPIA
+source_filename=hwm14.f90
+source_byte_size=1
+source_sha256=0000000000000000000000000000000000000000000000000000000000000000
+source_upstream_sha256=0000000000000000000000000000000000000000000000000000000000000000
+hwm_coefficient_filename=hwm123114.bin
+hwm_coefficient_byte_size=193608
+hwm_coefficient_sha256=6E445F8337C7EFC815B7FF7F9F967D8A9A16B469D93DF9C46E54930553BEB906
+disturbance_coefficient_filename=dwm07b104i.dat
+disturbance_coefficient_byte_size=4848
+disturbance_coefficient_sha256=F2B8EFF002D55B0F6D49D202C73B7A9CB6685F2C6BB57F1291A2ADC7AA07CF4F
+quasi_dipole_coefficient_filename=gd2qd.dat
+quasi_dipole_coefficient_byte_size=1500
+quasi_dipole_coefficient_sha256=6BB1F2384E30B409240EE92C32726ED2A3D73EB550C05E0969D1178032319804

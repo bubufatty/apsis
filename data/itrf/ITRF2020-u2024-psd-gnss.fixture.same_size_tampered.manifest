@@ -1,0 +1,16 @@
+schema=utopia-reference-data-manifest-v1
+format=itrf2020-u2024-psd-sinex
+source_filename=ITRF2020-u2024-psd-gnss.fixture.same_size_tampered.snx
+provider=IERS ITRS Center hosted by IGN and IPGP
+model=ITRF2020-u2024 GNSS post-seismic deformation
+release=2025-09-25
+retrieved_utc=2026-07-26T00:00:00Z
+source_uri=https://itrf.ign.fr/ftp/pub/itrf/itrf2020-u2024/ITRF2020-u2024-psd-gnss.snx
+byte_size=1571
+sha256=E60FE4CFE9479E6F673C74F7B36FA17C4A1E2D297D29CAEE266C0A889FB47D2B
+upstream_sha256=DB14036CC61E6EEC97E86E4D69AA0222A80A28E2F38D9A2955C0BF7F30949B10
+conventions=SINEX 2.02; ITRF2020 PSD equations; elapsed UTC MJD/365.25
+time_scale=UTC
+reference_frame=ITRF2020-u2024
+units=amplitude:m; time-constant:Julian-year
+extraction_policy=Exact SITE/ID and SOLUTION/ESTIMATE records for AB01 and TSKB; wrapper added

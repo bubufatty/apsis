@@ -1,0 +1,15 @@
+{
+  "workflow": "forecast",
+  "regime": "cislunar",
+  "epoch_utc": "2026-11-04T00:00:00.000",
+  "state_frame": "EARTH_RELATIVE_BCRS",
+  "state": [-392040947.5146586, 179375316.7255402, 85456324.5116987, -226.53929925, -633.48625708, -362.61617660],
+  "ephemeris": "DE430",
+  "eop_manifest": "experiments/droa_cislunar_forecast_20261104/eop/finals2000A.20260928.61340-61360.manifest",
+  "mass_kg": 500.0,
+  "srp_area_m2": 7.9155,
+  "srp_reflectivity": 1.0,
+  "forecast_days": 3.0,
+  "output_step_seconds": 3600.0,
+  "gcrs_output": true
+}

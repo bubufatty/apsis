@@ -1,0 +1,9 @@
+profile=IAU2015B3_NAIF_PCK00011
+pck_source_uri=https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc
+pck_sha256=3DFF7B1DBECEAA01F25467767D3FA25816051C85D162D1EDF04ACB310EE28BB1
+astronomical_unit_m=149597870700
+speed_of_light_m_per_s=299792458
+total_solar_irradiance_w_per_m2=1362
+sun_radius_m=695700000
+earth_occulting_radius_m=6378100
+moon_occulting_radius_m=1737400

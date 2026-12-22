@@ -1,0 +1,19 @@
+schema=utopia-reference-data-manifest-v1
+format=jpl-de430-spk-type2
+source_filename=de430.bsp
+provider=NASA JPL NAIF
+model=DE430
+release=2013-03-29
+retrieved_utc=2026-10-24T04:13:00Z
+source_uri=https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de430.bsp
+byte_size=119741440
+sha256=6E1B277C5F07135A84950604B83E56B736BE696A7F3560BCDDB1D4AEB944FCA1
+upstream_sha256=6E1B277C5F07135A84950604B83E56B736BE696A7F3560BCDDB1D4AEB944FCA1
+conventions=DAF/SPK; ND=2; NI=6; Type 2; LTL-IEEE; geometric states
+time_scale=TDB
+reference_frame=ICRF J2000
+units=position:m; velocity:m/s
+extraction_policy=Local copy of D:/orbits/ephemeris/data/kernels/de430.bsp; upstream hash taken from that copy, not independently verified
+signal_class=geometric-ephemeris-state
+license=NAIF SPICE rules
+model_role=planetary-lunar-ephemeris

@@ -1,0 +1,14 @@
+# UTOPIA RP03 SITE COEFFICIENTS V1
+# Regression-only preconvolved station coefficients.  Rows are U/E/N and
+# columns are A1 B1 A2 B2 in metres for IERS TN36 equation (7.19).
+site TESTSITE 6378137.0 0.0 0.0
+component U 0.001 0.002 0.003 0.004
+component E -0.005 0.006 -0.007 0.008
+component N 0.009 -0.010 0.011 -0.012
+end_site
+site TEST45N 0.0 4510023.924036822 4510023.924036822
+component U 0.001 0.002 0.003 0.004
+component E -0.005 0.006 -0.007 0.008
+component N 0.009 -0.010 0.011 -0.012
+end_site
+end_of_rp03

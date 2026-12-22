@@ -1,0 +1,19 @@
+schema=utopia-reference-data-manifest-v1
+format=jpl-de442-spk-type2
+source_filename=DE442.type2.fixture.bsp
+provider=NASA JPL NAIF
+model=DE442
+release=2024-05-13
+retrieved_utc=2026-07-26T06:30:00Z
+source_uri=https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de442s.bsp
+byte_size=17408
+sha256=19CC773C60B966BD1BF47478717F6F77D4439EBE412DCFFD0D8AA709F3244820
+upstream_sha256=04D97562A5B094D298B1B8EAFA5A2E17E3E010CE85E1A366D07F003AD159323C
+conventions=DAF/SPK; ND=2; NI=6; Type 2; LTL-IEEE; geometric states
+time_scale=TDB
+reference_frame=ICRF J2000
+units=position:m; velocity:m/s
+extraction_policy=Negative control: deterministic fixture with a forged upstream identity
+signal_class=geometric-ephemeris-state
+license=NAIF SPICE rules
+model_role=planetary-lunar-ephemeris

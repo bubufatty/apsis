@@ -1,0 +1,29 @@
+name = "apsis"
+version = "0.1.0"
+license = "MIT"
+description = "Apsis: Modern Fortran precision orbit determination and ephemeris engine (Near-Earth & Cislunar)"
+
+[build]
+auto-executables = false
+auto-examples = false
+auto-tests = false
+module-naming = false
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[dependencies]
+sofa_f77 = { path = "extern/sofa-fpm" }
+lapack_reference_spd = { path = "extern/lapack-reference-spd" }
+
+[[executable]]
+name = "apsis"
+source-dir = "app"
+main = "apsis.f90"
+
+[[test]]
+name = "test_apsis_ksg"
+source-dir = "test"
+main = "test_apsis_ksg.f90"

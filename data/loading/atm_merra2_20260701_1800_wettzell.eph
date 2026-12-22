@@ -1,0 +1,15 @@
+EPHEDISP  Format version of 2005.06.30
+#
+# Exact WETTZELL S/D records extracted from the NASA IMLS ATM_MERRA2
+# total-mass snapshot atm_merra2_20260701_1800.eph. Structural counts
+# were normalized to this one-site offline fixture.
+#
+P T 3 S          1 E      1 D          1
+A    3000.000000
+T begin   61222 64800.0  2026.07.01-18:00:00
+T end     61222 64800.0  2026.07.01-18:00:00
+T sample     0.00000000000
+S  WETTZELL   4075539.8830   931735.2610  4801629.3710   49.1450  12.8775  669.1
+D     1  61222 64800.0  2026.07.01-18:00:00  WETTZELL -0.00075  0.00079  0.00030
+#
+EPHEDISP  Format version of 2005.06.30

@@ -1,0 +1,31 @@
+{
+  "model": "Long March 3C (CZ-3C) Third Stage (Chang'e 5-T1 / WE0913A)",
+  "reference": "LM-3A Series Launch Vehicle User's Manual (D=3.00 m, L=12.375 m, 2x YF-75)",
+  "components": 30,
+  "triangles": 19136,
+  "bbox_min_m": [
+    -1.5299999713897705,
+    -1.5699999332427979,
+    -6.1875
+  ],
+  "bbox_max_m": [
+    1.5299999713897705,
+    1.5899999141693115,
+    6.1875
+  ],
+  "dimensions_m": [
+    3.059999942779541,
+    3.1599998474121094,
+    12.375
+  ],
+  "aspect_ratio_L_over_D": 4.125,
+  "materials": [
+    "mat_cz3c_aft_skirt",
+    "mat_cz3c_al_alloy",
+    "mat_cz3c_cryo_foam_paint",
+    "mat_cz3c_fwd_adapter",
+    "mat_cz3c_kapton_mli",
+    "mat_dark_cavity",
+    "mat_yf75_nozzle"
+  ]
+}

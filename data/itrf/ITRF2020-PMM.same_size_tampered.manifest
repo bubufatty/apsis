@@ -1,0 +1,16 @@
+schema=utopia-reference-data-manifest-v1
+format=itrf2020-pmm
+source_filename=ITRF2020-PMM.same_size_tampered.dat
+provider=IERS ITRS Center hosted by IGN and IPGP
+model=ITRF2020-PMM
+release=2023
+retrieved_utc=2026-07-25T00:00:00Z
+source_uri=https://itrf.ign.fr/docs/solutions/itrf2020/ITRF2020-PMM.dat
+byte_size=871
+sha256=89C4656005497BAC575721DA5E251B821048BF656662515140130764E817E408
+upstream_sha256=9862E83F3596F2886AB5DBE8BEA4A66A8E9B3518C8F0124815986FCC37EA1B5F
+conventions=ITRF2020-PMM; ORB retained horizontally; predicted vertical discarded
+time_scale=SI second; Julian year = 365.25 days
+reference_frame=ITRF2020
+units=omega:degree/Myr;ORB:mm/yr
+extraction_policy=Official numeric values unchanged; LF line endings

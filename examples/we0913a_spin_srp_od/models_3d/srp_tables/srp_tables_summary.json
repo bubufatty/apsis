@@ -1,0 +1,50 @@
+{
+  "validation_cylinder_rel_err_alpha_pct": 0.5980622950254348,
+  "validation_cylinder_rel_err_beta_pct": 8.748327748734381,
+  "analytical_cyl_max_alpha_m2": 41.42513417810721,
+  "analytical_cyl_max_beta_m2": 9.879486444916438,
+  "analytical_cyl_beta_over_alpha": 0.23849014954157116,
+  "tables": {
+    "cz3c_phot_opt": {
+      "max_alpha_m2": 29.36025349776396,
+      "max_beta_m2": 13.92456945167204,
+      "beta_over_alpha": 0.47426598182241575
+    },
+    "cz3c_phot_therm": {
+      "max_alpha_m2": 30.457115122134596,
+      "max_beta_m2": 14.806420523201217,
+      "beta_over_alpha": 0.486139953302429
+    },
+    "cz3c_eng_preset": {
+      "max_alpha_m2": 35.847947867858124,
+      "max_beta_m2": 9.444553971726034,
+      "beta_over_alpha": 0.26346149594225954
+    },
+    "cz3c_eng_therm": {
+      "max_alpha_m2": 37.058978748864156,
+      "max_beta_m2": 10.522955811803019,
+      "beta_over_alpha": 0.28395158655378605
+    },
+    "falcon9_phot_opt": {
+      "max_alpha_m2": 41.999450259212466,
+      "max_beta_m2": 10.491674761270982,
+      "beta_over_alpha": 0.24980504974513712
+    },
+    "falcon9_eng_preset": {
+      "max_alpha_m2": 47.477295541534176,
+      "max_beta_m2": 11.721046025017113,
+      "beta_over_alpha": 0.24687686801290706
+    },
+    "falcon9_phot_therm": {
+      "max_alpha_m2": 46.06011386586295,
+      "max_beta_m2": 13.244149594570077,
+      "beta_over_alpha": 0.28754053090576187
+    },
+    "falcon9_eng_therm": {
+      "max_alpha_m2": 49.74826357135075,
+      "max_beta_m2": 12.713987192967444,
+      "beta_over_alpha": 0.25556645157539193
+    }
+  },
+  "elapsed_s": 388.99206924438477
+}

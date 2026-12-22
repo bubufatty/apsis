@@ -1,0 +1,8 @@
+{
+  "workflow": "gnss_od",
+  "satellite_id": "SENTINEL-3A",
+  "obs_file": "test/data/sentinel3a/2026-05-20/prepared_pod_23h_30s/s3a_gnss_30s.obs",
+  "nav_dir": "test/data/sentinel3a/2026-05-20/navigation",
+  "attitude_file": "test/data/sentinel3a/2026-05-20/attitude/S3A_OPER_AUX_PROQUA_POD__20260521T104040_V20260519T235942_20260520T235941.DBL",
+  "forecast_days": 6.0
+}

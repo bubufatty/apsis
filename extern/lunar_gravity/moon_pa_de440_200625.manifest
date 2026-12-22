@@ -1,0 +1,19 @@
+schema=utopia-reference-data-manifest-v1
+format=naif-binary-pck-type2
+source_filename=moon_pa_de440_200625.bpc
+provider=NASA JPL NAIF
+model=MOON_PA_DE440
+release=2025-04-16
+retrieved_utc=2026-08-24T08:55:00Z
+source_uri=https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/moon_pa_de440_200625.bpc
+byte_size=12863488
+sha256=60CD55AA401EA2EA97360636F567554BFE4E37BB829F901B4460A455DFAF783F
+upstream_sha256=60CD55AA401EA2EA97360636F567554BFE4E37BB829F901B4460A455DFAF783F
+conventions=DAF/PCK; ND=2; NI=5; Type 2; LTL-IEEE
+time_scale=TDB
+reference_frame=J2000 to MOON_PA_DE440
+units=angles:rad
+extraction_policy=official complete DE440 lunar principal-axes orientation kernel
+signal_class=lunar-body-orientation
+license=NAIF SPICE rules
+model_role=lunar-principal-axes-orientation

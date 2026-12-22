@@ -1,0 +1,7 @@
+schema=aod1b-rl07-diagnostic-catalog-v1
+production_safe=false
+catalog_role=diagnostic-only
+stitch_policy=validated-window-interpolation-v1
+entry_count=2
+entry_001_manifest=AOD1B_RL07_2020-01-01_X.degree0.retained.manifest
+entry_002_manifest=AOD1B_RL07_2020-01-01_X.degree0.day2.manifest

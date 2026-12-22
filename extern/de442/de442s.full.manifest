@@ -1,0 +1,19 @@
+schema=utopia-reference-data-manifest-v1
+format=jpl-de442-spk-type2
+source_filename=de442s.bsp
+provider=NASA JPL NAIF
+model=DE442
+release=2024-05-13
+retrieved_utc=2026-07-26T06:30:00Z
+source_uri=https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de442s.bsp
+byte_size=32701440
+sha256=54D97562A5B094D298B1B8EAFA5A2E17E3E010CE85E1A366D07F003AD159323C
+upstream_sha256=54D97562A5B094D298B1B8EAFA5A2E17E3E010CE85E1A366D07F003AD159323C
+conventions=DAF/SPK; ND=2; NI=6; Type 2; LTL-IEEE; geometric states
+time_scale=TDB
+reference_frame=ICRF J2000
+units=position:m; velocity:m/s
+extraction_policy=Official complete DE442s short-coverage kernel
+signal_class=geometric-ephemeris-state
+license=NAIF SPICE rules
+model_role=planetary-lunar-ephemeris

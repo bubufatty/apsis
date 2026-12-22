@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apsis 精密定轨与轨道预报</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cellipse cx='16' cy='16' rx='11.5' ry='5.2' transform='rotate(-28 16 16)' fill='none' stroke='%23ffffff' stroke-opacity='0.88' stroke-width='1.8'/%3E%3Ccircle cx='14.5' cy='16.5' r='4.2' fill='%23dbeafe'/%3E%3Ccircle cx='25.2' cy='11.2' r='2.4' fill='%23fbbf24' stroke='%23ffffff' stroke-width='0.9'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/vendor/three.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <defs>
+          <linearGradient id="apsisGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1d4ed8" />
+            <stop offset="100%" stop-color="#6366f1" />
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="8" fill="url(#apsisGrad)" />
+        <ellipse cx="16" cy="16" rx="11.5" ry="5.2" transform="rotate(-28 16 16)" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.8" />
+        <circle cx="14.5" cy="16.5" r="4.2" fill="#dbeafe" />
+        <circle cx="25.2" cy="11.2" r="2.4" fill="#fbbf24" stroke="#ffffff" stroke-width="0.9" />
+      </svg>
+      <span class="wordmark">Apsis</span>
+      <span class="brand-desc">精密定轨与轨道预报工作台</span>
+    </div>
+
+    <div class="seg-control" id="primaryModeSeg" role="tablist" aria-label="核心功能">
+      <button type="button" class="seg-btn active" data-primary="od">精密定轨</button>
+      <button type="button" class="seg-btn" data-primary="forecast">轨道预报</button>
+    </div>
+
+    <div class="topbar-meta">
+      <span id="sysSummary">正在连接服务器</span>
+      <button type="button" class="btn-link" id="adminBtn" onclick="openAdminModal()" title="管理员口令验证（普通用户仅可删除自己提交的任务）">普通用户</button>
+      <span class="run-status" id="runStatus">就绪</span>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="workbench">
+
+    <!-- LEFT: UNIFIED TASK COMPOSER -->
+    <section class="sheet" aria-label="任务配置">
+      <div class="sheet-section">
+        <div class="section-head">
+          <h2 id="composerTitle">精密定轨配置</h2>
+          <button type="button" class="btn-link" onclick="triggerImportJob()">导入 JSON</button>
+          <input type="file" id="importJobInput" accept=".json" style="display:none" onchange="handleImportJob(event)" />
+        </div>
+
+        <div class="field">
+          <label for="exampleSelect">
+            <span>快速加载应用示例</span>
+            <span class="label-note">自动填入对应观测与初值参数</span>
+          </label>
+          <select id="exampleSelect" onchange="loadSelectedExample()">
+            <option value="">选择内置示例...</option>
+            <optgroup label="精密定轨示例">
+              <option value="gnss_od|near-earth">Sentinel-3A 近地 GNSS 定轨与 6 天预报</option>
+              <option value="slr_crd|near-earth">LAGEOS-1 激光测距 (SLR CRD) 定轨与 7 天预报</option>
+              <option value="mixed_near_earth|near-earth">近地多源混合定轨 (测距/测速/光学/方位俯仰)</option>
+              <option value="cislunar_od|cislunar">WE0913A 真实光学观测地月定轨与撞月轨道预报 (24天)</option>
+            </optgroup>
+            <optgroup label="轨道预报示例">
+              <option value="forecast|near-earth">Sentinel-3A 近地 6 天纯预报</option>
+              <option value="forecast|cislunar">地月空间 (Cislunar) 3 天纯预报</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>轨道体制</label>
+            <div class="seg-control compact full" id="regimeSeg">
+              <button type="button" class="seg-btn active" data-regime="near-earth">近地 (GCRS)</button>
+              <button type="button" class="seg-btn" data-regime="cislunar">地月 (BCRS_REL)</button>
+            </div>
+          </div>
+
+          <div class="field" id="obsTypeBox">
+            <label>观测体制</label>
+            <div class="seg-control compact full" id="obsTypeSeg">
+              <button type="button" class="seg-btn active" data-obstype="gnss_od">GNSS</button>
+              <button type="button" class="seg-btn" data-obstype="slr_crd">SLR</button>
+              <button type="button" class="seg-btn" data-obstype="mixed_near_earth">多源</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="field" id="satLookupBox">
+          <label for="sat_lookup_query">
+            <span>联网查询卫星公开信息并保存本地</span>
+            <span class="label-note">优先读取本地缓存，未命中时自动检索 CelesTrak 与 GCAT</span>
+          </label>
+          <div class="input-row">
+            <input id="sat_lookup_query" placeholder="输入卫星名称或 NORAD 编号，例如 22195 / LAGEOS 2 / JASON-3" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupSatellite();}" />
+            <button type="button" class="btn" id="satLookupBtn" onclick="lookupSatellite()">查询并保存</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field" id="satField">
+            <label for="satellite_id">卫星平台</label>
+            <select id="satellite_id" onchange="onSatelliteChange()"></select>
+          </div>
+          <div class="field">
+            <label for="output_dir">输出目录</label>
+            <input id="output_dir" value="experiments/gui_run_001" placeholder="例如 experiments/s3a_od_001" />
+          </div>
+        </div>
+
+        <div class="sat-summary" id="satSummary" style="display:none;"></div>
+
+        <!-- GENERIC APPROXIMATION / CUSTOM PHYSICAL PARAMETERS -->
+        <div class="init-box" id="customPhysBox" style="display:none;margin-top:0;margin-bottom:13px;">
+          <div style="font-size:var(--fs-sm);font-weight:700;color:var(--ink);margin-bottom:8px;" id="customPhysTitle">近似模型物理参数</div>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div class="state-cell">
+              <label for="phys_mass_kg">质量 (kg)</label>
+              <input id="phys_mass_kg" type="number" step="any" min="0.1" value="500" placeholder="500" />
+            </div>
+            <div class="state-cell">
+              <label for="phys_srp_area">光压面积 (m²)</label>
+              <input id="phys_srp_area" type="number" step="any" min="0.001" value="2.0" placeholder="2.0" />
+            </div>
+            <div class="state-cell">
+              <label for="phys_drag_area">阻力面积 (m²)</label>
+              <input id="phys_drag_area" type="number" step="any" min="0" value="2.0" placeholder="2.0" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="state-cell">
+              <label for="phys_grav_deg">重力场阶数</label>
+              <input id="phys_grav_deg" type="number" step="5" min="2" max="120" value="60" placeholder="60" />
+            </div>
+            <div class="state-cell">
+              <label for="phys_include_drag">大气阻力</label>
+              <select id="phys_include_drag">
+                <option value="true">开启 (NRLMSIS 2.1)</option>
+                <option value="false">关闭 (高轨/MEO/球体)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" id="obsField">
+          <label for="obs_file">
+            <span id="obsLabel">观测文件</span>
+            <span class="label-note">服务端浏览或本地直传</span>
+          </label>
+          <div class="input-row">
+            <input id="obs_file" placeholder="例如 examples/data/slr/lageos1_20260104_2d.np2 (多文件用逗号分隔)" />
+            <button type="button" class="btn" onclick="openBrowse('obs_file')">浏览</button>
+            <button type="button" class="btn" onclick="triggerUpload('obs_file')">上传</button>
+            <button type="button" class="btn" id="obsScanBtn" onclick="scanObsSpan(false, true)" title="重新扫描观测时间范围">扫描</button>
+            <button type="button" class="btn" onclick="previewObsFile()" title="预览选中观测文件前部内容">预览</button>
+          </div>
+          <div id="obsMultiBox" class="obs-multi-box" style="display:none;">
+            <div class="obs-multi-head">
+              <span id="obsMultiCount" class="obs-multi-count">已选 0 个文件</span>
+              <div class="obs-multi-actions">
+                <button type="button" class="btn-link" onclick="toggleSelectAllObsFiles()">全选/反选</button>
+                <button type="button" class="btn-link btn-link-danger" onclick="removeSelectedObsFiles()">删除选中</button>
+                <button type="button" class="btn-link" onclick="clearAllObsFiles()">清空</button>
+              </div>
+            </div>
+            <div id="obsMultiList" class="obs-multi-list"></div>
+          </div>
+          <div id="obsSpanPanel" class="obs-span-panel" style="display:none;">
+            <div class="obs-span-top">
+              <span id="obsSpanSummary" class="obs-span-summary"></span>
+              <button type="button" class="btn-link" onclick="resetObsSpanSelection()">全部区间</button>
+            </div>
+            <div class="obs-cal-head">
+              <button type="button" class="btn-cal-nav" onclick="shiftObsCalMonth(-1)" title="上一月">◀</button>
+              <span id="obsCalMonthLabel" class="obs-cal-month"></span>
+              <button type="button" class="btn-cal-nav" onclick="shiftObsCalMonth(1)" title="下一月">▶</button>
+            </div>
+            <div class="obs-cal-weekdays">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <div id="obsCalGrid" class="obs-cal-grid"></div>
+            <div class="grid-2" style="margin-top:8px;">
+              <div class="field" style="margin:0;">
+                <label for="obs_start_date">定轨开始日期 (UTC)</label>
+                <input id="obs_start_date" type="date" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="obs_end_date">定轨结束日期 (UTC)</label>
+                <input id="obs_end_date" type="date" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" id="navField">
+          <label for="nav_dir">导航产品目录 (自动匹配 SP3 / CLK / ATX / BIA)</label>
+          <div class="input-row">
+            <input id="nav_dir" placeholder="例如 test/data/sentinel3a/2026-05-20/navigation" />
+            <button type="button" class="btn" onclick="openBrowse('nav_dir')">浏览</button>
+          </div>
+        </div>
+
+        <div class="field" id="attField">
+          <label for="attitude_file">
+            <span>实测姿态文件</span>
+            <span class="label-note">可选，留空采用名义偏航</span>
+          </label>
+          <div class="input-row">
+            <input id="attitude_file" placeholder="例如 test/data/sentinel3a/.../S3A_OPER_AUX_PROQUA.DBL" />
+            <button type="button" class="btn" onclick="openBrowse('attitude_file')">浏览</button>
+            <button type="button" class="btn" onclick="triggerUpload('attitude_file')">上传</button>
+          </div>
+        </div>
+
+        <div class="field" id="stationField" style="display:none;">
+          <label for="station_file">测站坐标文件 (station_csv)</label>
+          <div class="input-row">
+            <input id="station_file" placeholder="例如 examples/data/mixed_ne/ne_mixed_stations.csv" />
+            <button type="button" class="btn" onclick="openBrowse('station_file')">浏览</button>
+            <button type="button" class="btn" onclick="triggerUpload('station_file')">上传</button>
+          </div>
+        </div>
+
+        <!-- FRIENDLY INITIAL 6D STATE PANEL (DEFAULT: AUTO TLE) -->
+        <div class="init-box" id="initStateSection">
+          <div class="section-head" style="margin-bottom:10px;">
+            <span style="font-size:var(--fs-sm);font-weight:700;color:var(--ink);">初始六维状态来源</span>
+            <div class="seg-control compact" id="initSourceSeg">
+              <button type="button" class="seg-btn active" data-initsrc="auto_tle">自动初值 (CPF/TLE)</button>
+              <button type="button" class="seg-btn" data-initsrc="manual">手动输入</button>
+              <button type="button" class="seg-btn" data-initsrc="warm_json">定轨结果 / 热启动</button>
+            </div>
+          </div>
+
+          <!-- Mode A: Auto TLE -->
+          <div id="initAutoTlePane">
+            <div class="grid-2">
+              <div class="field">
+                <label for="norad_id">NORAD 编号</label>
+                <input id="norad_id" placeholder="例如 8820 (LAGEOS-1) / 41335 (S3A)" />
+              </div>
+              <div class="field">
+                <label for="tle_epoch_utc">目标历元 (UTC，可选)</label>
+                <input id="tle_epoch_utc" placeholder="例如 2026-01-03T23:58:00.000Z" />
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+              <span class="hint" style="margin:0;">SLR 星优先拉取 ILRS CPF (Fortran IAU 2006/2000A)；GNSS 星优先快速/广播星历；未命中自动回退 TLE。</span>
+              <button type="button" class="btn" id="fetchTleBtn" onclick="fetchAndFillTle()">获取并预览初值</button>
+            </div>
+            <div class="tle-result-note" id="tleStatusNote" style="display:none;"></div>
+          </div>
+
+          <!-- Mode B: Manual Friendly 6D + Paste TLE -->
+          <div id="initManualPane" style="display:none;">
+            <div class="field">
+              <label for="epoch_utc">
+                <span>初值历元 (ISO-8601 UTC)</span>
+                <button type="button" class="btn-link" onclick="fillExampleState()">填入示例初值</button>
+              </label>
+              <input id="epoch_utc" placeholder="例如 2026-05-19T23:59:42.000Z" />
+            </div>
+
+            <div class="grid-3" style="margin-bottom:8px;">
+              <div class="state-cell">
+                <label for="st_x">X (m)</label>
+                <input id="st_x" type="number" step="any" placeholder="4127057.038" />
+              </div>
+              <div class="state-cell">
+                <label for="st_y">Y (m)</label>
+                <input id="st_y" type="number" step="any" placeholder="1166216.865" />
+              </div>
+              <div class="state-cell">
+                <label for="st_z">Z (m)</label>
+                <input id="st_z" type="number" step="any" placeholder="-5768689.778" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="state-cell">
+                <label for="st_vx">Vx (m/s)</label>
+                <input id="st_vx" type="number" step="any" placeholder="-5057.669" />
+              </div>
+              <div class="state-cell">
+                <label for="st_vy">Vy (m/s)</label>
+                <input id="st_vy" type="number" step="any" placeholder="-3358.225" />
+              </div>
+              <div class="state-cell">
+                <label for="st_vz">Vz (m/s)</label>
+                <input id="st_vz" type="number" step="any" placeholder="-4300.310" />
+              </div>
+            </div>
+
+            <details class="adv-panel" style="margin-top:10px;padding-top:8px;">
+              <summary>粘贴自定义两行 TLE 解析为六维状态</summary>
+              <div class="adv-body" style="padding-top:8px;">
+                <textarea id="manual_tle_text" class="tle-box" placeholder="1 08820U 76039A   26344.71603105  .00000005  00000+0  00000+0 0  9998&#10;2 08820 109.8371 239.7802 0044469 264.5120 109.8107  6.38665020924419"></textarea>
+                <div style="margin-top:6px;display:flex;justify-content:flex-end;">
+                  <button type="button" class="btn" onclick="parseManualTle()">解析 TLE 填入六维状态</button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Mode C: Warm-Start JSON -->
+          <div id="initWarmPane" style="display:none;">
+            <div class="field">
+              <label for="warmHistorySelect">从最近定轨结果快速选择</label>
+              <select id="warmHistorySelect" onchange="onSelectWarmHistory()">
+                <option value="">选择已完成的定轨记录...</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="warm_start_json">前弧定轨解文件 (fit.solution.json)</label>
+              <div class="input-row">
+                <input id="warm_start_json" placeholder="例如 experiments/gui_gnss_od/fit.solution.json" />
+                <button type="button" class="btn" onclick="openBrowse('warm_start_json')">浏览</button>
+                <button type="button" class="btn" onclick="triggerUpload('warm_start_json')">上传</button>
+                <button type="button" class="btn" onclick="previewWarmSolution()">预览</button>
+              </div>
+              <div class="hint">自动继承定轨解的六维状态、历元及物理参数，用于热启动定轨或直接预报。</div>
+              <div id="warmSummaryBox" class="hint" style="margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--surface-subtle);border:1px solid var(--border);display:none;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" id="forecastRangeRow" style="margin-top:10px; margin-bottom:8px;">
+          <label for="forecast_start_utc">
+            <span id="forecastStartLabel">预报起点 (UTC，可选)</span>
+            <span class="label-note" id="forecast_start_display">默认: 定轨观测最后一刻</span>
+          </label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="forecast_start_utc" style="flex:1;" placeholder="留空则默认延续当前起点 (如 2026-12-01T00:00:00Z)" />
+            <input id="forecast_start_date" type="date" style="width:150px;flex:0 0 150px;" title="快速选择预报起始日期 (UTC 00:00:00)" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:6px;">
+          <div class="field">
+            <label for="forecast_days" id="forecastDaysLabel">连续预报天数</label>
+            <input id="forecast_days" type="number" step="0.5" value="7.0" placeholder="7.0 (负值反向)" />
+          </div>
+          <div class="field">
+            <label for="forecast_end_date">预报结束日期</label>
+            <input id="forecast_end_date" type="date" />
+          </div>
+          <div class="field">
+            <label for="output_step_seconds">输出步长 (s)</label>
+            <input id="output_step_seconds" type="number" step="30" value="120" placeholder="120 (支持负步长)" />
+          </div>
+        </div>
+
+        <details class="adv-panel">
+          <summary>高级物理模型与求解设置</summary>
+          <div class="adv-body">
+            <div class="grid-2">
+              <div class="field">
+                <label for="phys_est">力模型参数估计</label>
+                <select id="phys_est">
+                  <option value="cd_cr">估计 Cd 与 Cr (推荐默认)</option>
+                  <option value="cd_only">仅估计 Cd</option>
+                  <option value="none">不估计力缩放 (纯 6 维状态)</option>
+                  <option value="pw_rtn">弧段内诊断: 分段 RTN + Cd + Cr</option>
+                </select>
+                <div class="hint">常规预报保持关闭经验 RTN，避免外推过拟合。</div>
+              </div>
+              <div class="field">
+                <label for="decimate_seconds">GNSS 观测抽稀间隔 (s)</label>
+                <input id="decimate_seconds" type="number" min="1" value="120" placeholder="例如 120" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="apsis_exe">Apsis 可执行文件路径</label>
+              <input id="apsis_exe" value="" placeholder="留空自动检测 (build/apsis_gfortran/apsis 或 apsis.exe)" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="sheet-section">
+        <div class="launch-bar">
+          <div class="launch-primary">
+            <button type="button" class="btn btn-primary" id="runBtn" onclick="startRun()">开始计算</button>
+            <button type="button" class="btn btn-stop" id="stopBtn" onclick="stopRun()" disabled>停止</button>
+          </div>
+          <div class="launch-secondary">
+            <button type="button" class="btn-link" onclick="previewDryRun()">预演配置</button>
+            <button type="button" class="btn-link" onclick="downloadJob()">导出 JSON</button>
+          </div>
+        </div>
+        <input type="file" id="hiddenUploadInput" multiple style="display:none" onchange="handleFileUpload(event)" />
+      </div>
+    </section>
+
+    <!-- RIGHT: LIVE RESULTS, THREE.JS 3D ORBIT, CHARTS & CONSOLE -->
+    <section class="sheet result-sheet" aria-label="计算结果与分析">
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <div class="kpi-label">目标名称</div>
+          <div class="kpi-val" id="mTarget">-</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">求解状态</div>
+          <div class="kpi-val" id="mConv">-</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">WRMS / RMS</div>
+          <div class="kpi-val" id="mWrms">-</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">估计 Cd</div>
+          <div class="kpi-val" id="mCd">-</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">估计 Cr</div>
+          <div class="kpi-val" id="mCr">-</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">运行耗时</div>
+          <div class="kpi-val" id="mElapsed">-</div>
+        </div>
+      </div>
+
+      <div class="viz-tabs" id="resultTabs" role="tablist">
+        <button type="button" class="viz-tab active" data-pane="pane-orbit">3D 轨道演示</button>
+        <button type="button" class="viz-tab" data-pane="pane-sigma">预报不确定度</button>
+        <button type="button" class="viz-tab" data-pane="pane-profile">高度与速度</button>
+        <button type="button" class="viz-tab" data-pane="pane-solution">精密解与状态</button>
+        <button type="button" class="viz-tab" data-pane="pane-files">产物下载 <span id="filesCount"></span></button>
+      </div>
+
+      <!-- THREE.JS 3D ORBIT & REAL-TIME PLAYBACK -->
+      <div class="viz-pane active" id="pane-orbit">
+        <div class="orbit-viewport">
+          <div id="orbitStage"></div>
+          <div class="orbit-overlay-top">
+            <div class="orbit-readout" id="orbitHudInfo">
+              选择左侧示例并开始计算，或点击下方历史记录加载 3D 轨道实时演示。
+            </div>
+            <div class="orbit-tools">
+              <button type="button" class="btn" onclick="resetOrbitView()" title="回到地球中心默认视角">居中地球</button>
+              <button type="button" class="btn" id="followSatBtn" onclick="toggleFollowSat()" title="锁定视角跟随航天器">跟随卫星: 关</button>
+              <button type="button" class="btn" id="earthSpinBtn" onclick="toggleEarthSpin()">地球自转: 开</button>
+            </div>
+          </div>
+          <div class="playback-bar" id="playbackBar">
+            <button type="button" class="btn" id="playPauseBtn" onclick="togglePlayback()">暂停</button>
+            <input type="range" id="orbitScrubber" min="0" max="1000" value="0" oninput="onScrubOrbit(this.value)" />
+            <select id="playSpeed" onchange="onSpeedChange(this.value)" aria-label="演示倍速">
+              <option value="0.25">慢速</option>
+              <option value="1" selected>标准</option>
+              <option value="3">3x</option>
+              <option value="8">8x</option>
+            </select>
+            <span class="playback-meta" id="playbackMeta">等待星历数据</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="viz-pane" id="pane-sigma">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title" id="sigmaChartTitle">预报不确定度 (m vs 预报天数)</div>
+            <div class="hint" id="sigmaSourceNote" style="margin-top:2px;">无外部事后精密星历时，此处显示协方差外推的形式误差 (1σ formal uncertainty)。</div>
+          </div>
+          <div class="legend-group" id="sigmaLegend">
+            <button type="button" class="legend-toggle" data-series="s3d"><span class="swatch" style="background:#1d4ed8"></span>3D 位置</button>
+            <button type="button" class="legend-toggle" data-series="sr"><span class="swatch" style="background:#047857"></span>径向 R</button>
+            <button type="button" class="legend-toggle" data-series="st"><span class="swatch" style="background:#d97706"></span>切向 T</button>
+            <button type="button" class="legend-toggle" data-series="sn"><span class="swatch" style="background:#7c3aed"></span>法向 N</button>
+          </div>
+        </div>
+        <div class="chart-canvas-box">
+          <svg id="sigmaChart"></svg>
+          <div class="chart-tooltip" id="sigmaTooltip"></div>
+        </div>
+      </div>
+
+      <div class="viz-pane" id="pane-profile">
+        <div class="chart-header">
+          <div class="chart-title">轨道高度与速度剖面</div>
+          <div class="legend-group">
+            <span class="legend-toggle" style="cursor:default;"><span class="swatch" style="background:#1d4ed8"></span>高度 (km)</span>
+            <span class="legend-toggle" style="cursor:default;"><span class="swatch" style="background:#be185d"></span>速度 (km/s)</span>
+          </div>
+        </div>
+        <div class="chart-canvas-box">
+          <svg id="profileChart"></svg>
+        </div>
+      </div>
+
+      <div class="viz-pane" id="pane-solution">
+        <div class="table-scroll" id="solutionTableWrap">
+          <div style="padding:18px;color:var(--muted);font-size:var(--fs-sm);">暂无精密定轨解，完成定轨或加载历史任务后在此显示状态向量与形式标准差。</div>
+        </div>
+      </div>
+
+      <div class="viz-pane" id="pane-files">
+        <div class="chart-header" style="margin-bottom:8px;">
+          <div class="chart-title">运行产物列表</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="shareRunBtn" onclick="shareCurrentRun()" disabled>复制分享链接</button>
+            <button type="button" class="btn" id="applyConfigBtn" onclick="applyCurrentJobConfig()" disabled>载入算例参数</button>
+            <button type="button" class="btn" id="downloadZipBtn" onclick="downloadAllArtifactsZip()" disabled>打包下载 (.zip)</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>产物文件</th><th>大小</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody id="filesTbody">
+              <tr><td colspan="3" style="color:var(--muted);">暂无产物文件</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="console-section">
+        <div class="console-bar">
+          <span id="consoleTitle">实时求解日志</span>
+          <div class="console-actions">
+            <div class="seg-control compact" id="logVerbositySeg" role="group" aria-label="日志详略">
+              <button type="button" class="seg-btn" data-verbosity="brief">简略</button>
+              <button type="button" class="seg-btn active" data-verbosity="verbose">详细</button>
+            </div>
+            <button type="button" class="btn" style="padding:4px 10px;" onclick="copyLogs()">复制</button>
+            <button type="button" class="btn" style="padding:4px 10px;" onclick="clearLogs()">清空</button>
+          </div>
+        </div>
+        <div class="logbox" id="logBox">就绪。</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- INTEGRATED LOWER BAND: RUN HISTORY ON THE SAME PAGE -->
+  <section class="sheet history-band" aria-label="最近运行记录">
+    <div class="sheet-section">
+      <div class="section-head" style="margin-bottom:12px;">
+        <h2>最近计算记录</h2>
+        <button type="button" class="btn" onclick="loadRunHistory()">刷新列表</button>
+      </div>
+      <div class="table-scroll" style="max-height:260px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>输出目录</th>
+              <th>目标名称</th>
+              <th>完成时间</th>
+              <th>状态</th>
+              <th>收敛 / WRMS</th>
+              <th>耗时</th>
+              <th style="text-align:right;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="historyTbody">
+            <tr><td colspan="7" style="color:var(--muted);">正在加载历史记录...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FILE BROWSER MODAL -->
+<div class="modal-bg" id="browseModal">
+  <div class="modal">
+    <div class="section-head" style="margin-bottom:6px;">
+      <h3>选择服务端文件或目录</h3>
+      <button type="button" class="btn" onclick="closeBrowse()">关闭</button>
+    </div>
+    <div style="font-size:var(--fs-sm);color:var(--accent);font-family:var(--mono);" id="browseCwd">.</div>
+    <div class="browse-list" id="browseList"></div>
+    <div style="display:flex;justify-content:flex-end;">
+      <button type="button" class="btn btn-primary" onclick="chooseCurrentDir()">选择当前目录</button>
+    </div>
+  </div>
+</div>
+
+<!-- DRY-RUN PREVIEW MODAL -->
+<div class="modal-bg" id="dryRunModal">
+  <div class="modal">
+    <div class="section-head" style="margin-bottom:10px;">
+      <h3>配置预演</h3>
+      <button type="button" class="btn" onclick="closeDryRun()">关闭</button>
+    </div>
+    <div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:6px;">执行命令</div>
+    <div class="code-block" id="dryRunCmd" style="max-height:90px;margin-bottom:12px;"></div>
+    <div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:6px;" id="dryRunNmlTitle">生成的配置文件</div>
+    <div class="code-block" id="dryRunNml"></div>
+  </div>
+</div>
+
+<!-- ADMIN AUTH MODAL -->
+<div class="modal-bg" id="adminModal">
+  <div class="modal" style="width:min(420px,92vw);">
+    <div class="section-head" style="margin-bottom:10px;">
+      <h3>管理员权限验证</h3>
+      <button type="button" class="btn" onclick="closeAdminModal()">关闭</button>
+    </div>
+    <p style="margin:0 0 10px;font-size:var(--fs-sm);color:var(--muted);">
+      普通用户仅可删除自己提交的计算记录；输入服务器启动控制台显示的管理员口令后，可管理全部历史记录。
+    </p>
+    <div class="field">
+      <label for="adminTokenInput">管理员口令</label>
+      <input id="adminTokenInput" type="password" placeholder="输入管理员口令" onkeydown="if(event.key==='Enter'){event.preventDefault();submitAdminAuth();}" />
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+      <button type="button" class="btn" id="adminLogoutBtn" onclick="logoutAdmin()" style="display:none;">退出管理员</button>
+      <button type="button" class="btn btn-primary" onclick="submitAdminAuth()">验证并解锁</button>
+    </div>
+  </div>
+</div>
+
+<!-- FILE PREVIEW MODAL -->
+<div class="modal-bg" id="previewModal">
+  <div class="modal" style="width:min(860px,95vw);">
+    <div class="section-head" style="margin-bottom:8px;">
+      <h3 id="previewTitle">产物预览</h3>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a id="previewDownloadLink" href="#" download class="btn">下载原文件</a>
+        <button type="button" class="btn" onclick="closePreview()">关闭</button>
+      </div>
+    </div>
+    <div style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:6px;" id="previewMeta"></div>
+    <div class="code-block" id="previewBody" style="max-height:60vh;white-space:pre;overflow:auto;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

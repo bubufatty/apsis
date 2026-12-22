@@ -1,0 +1,22 @@
+name = "sofa_f77"
+version = "2023.10.11"
+license = "IAU SOFA Software License"
+author = "IAU SOFA Board"
+maintainer = "Apsis contributors"
+description = "Apsis FPM packaging of official IAU SOFA Fortran 77 issue 2023-10-11"
+
+[build]
+auto-executables = false
+auto-examples = false
+auto-tests = false
+module-naming = false
+
+[fortran]
+implicit-typing = true
+implicit-external = true
+source-form = "fixed"
+
+[[test]]
+name = "sofa-official"
+source-dir = "test"
+main = "t_sofa_f.f"

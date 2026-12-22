@@ -1,0 +1,15 @@
+# Minimal compact GOT5.6-style gravity payload used by the unit test.
+# Coefficients are fully-normalized Stokes C/S terms in the CM output frame.
+got56_compact 1
+meta max_degree 2
+meta max_order 2
+meta input_frame CF
+meta output_frame CM
+meta units normalized_stokes
+doodson 1 TEST1 1 0 0 0 0 0
+doodson 2 TEST2 0 0 0 0 0 0
+admittance 2 1 0.5
+term 1 1 0 1.0 0.0 0.0 0.0
+term 1 2 1 0.0 0.0 1.0 0.0
+term 2 2 0 2.0 0.0 0.0 0.0
+end

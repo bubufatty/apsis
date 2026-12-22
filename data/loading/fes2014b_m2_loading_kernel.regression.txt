@@ -1,0 +1,11 @@
+UTOPIA FES station loading kernel v1
+sample_count=4
+constituent=M2
+station_latitude_degrees=20.5
+station_longitude_degrees=10.5
+coordinate_system=ITRS; CE Cartesian
+latitude_degrees longitude_degrees response_x_m_per_m response_y_m_per_m response_z_m_per_m
+20.0 10.0 0.1 0.01 -0.001
+20.0 11.0 0.2 0.02 -0.002
+21.0 10.0 0.3 0.03 -0.003
+21.0 11.0 0.4 0.04 -0.004

@@ -1,0 +1,37 @@
+{
+  "schema": "apsis-process-receipt-1",
+  "started_at_utc": "2026-12-20T12:21:10.523516+00:00",
+  "command": [
+    "python",
+    "apsis_validation\\run_apsis_validation_clean.py"
+  ],
+  "cwd": ".",
+  "timeout_seconds": null,
+  "status": "succeeded",
+  "production_certified": false,
+  "timing_scope": "one command including its children; not inferred OD/forecast stage times",
+  "host": "AMD5950X",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "inputs": [
+    {
+      "path": "v6_wgs84_final\\we0913a_stations_wgs84.csv",
+      "sha256": "70fc588e056815573f6fbf22e49d4f1e909cca7e09bee3c28bbc57810746d73e"
+    }
+  ],
+  "input_inventory_complete": false,
+  "environment": {},
+  "source": {
+    "repository": "apsis (unpublished)",
+    "head": "52c924f570c9d1161801a9df4b7e70022cfef4ba",
+    "tracked_diff_sha256": "47cdf21cafcbaf9a835cf10c98757e84c8324caf4534394311250b3db7522e8e",
+    "snapshot_complete": false,
+    "note": "tracked diff digest excludes untracked files; explicit --input hashes supplement it"
+  },
+  "recorder_sha256": "96f8dc7b4c5bebea3b783c5094198f2e1175c9b72526958a77265bb8988d18b5",
+  "preparation_seconds": 0.424443700350821,
+  "pid": 62656,
+  "returncode": 0,
+  "command_seconds": 61.50861319992691,
+  "finished_at_utc": "2026-12-20T12:22:12.458706+00:00",
+  "total_seconds": 61.93520750012249
+}

@@ -1,0 +1,30 @@
+UTOPIA_ATMOSPHERE_SENSITIVITY_TABLE_V1
+derivative_method=verified-sensitivity-table
+role=regression-fixture
+density_source_id=NRLMSIS-2.1-test
+wind_source_id=HWM14-test
+density_source_sha256=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+wind_source_sha256=BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+generator_source_sha256=CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+year=2024
+day_of_year=60
+seconds_of_day=43200
+f107_previous_day_sfu=150
+f107_81_day_sfu=145
+ap_daily=12
+ap_current=7
+rotation=1 0 0 0 1 0 0 0 1
+rotation_rate=0 0 0 0 0 0 0 0 0
+shape=2 2 2
+origin_m=6778037 -100 -100
+step_m=200 200 200
+zero_gradient_policy=physical-values-retained; no missing-value substitution
+columns=i j k drho_dx drho_dy drho_dz dvatm_x_dx dvatm_y_dx dvatm_z_dx dvatm_x_dy dvatm_y_dy dvatm_z_dy dvatm_x_dz dvatm_y_dz dvatm_z_dz
+1 1 1 -2e-18 1e-19 -3e-19 0 2e-5 -1e-5 -3e-5 0 4e-5 1e-5 -2e-5 0
+2 1 1 -1e-18 1e-19 -3e-19 0 2e-5 -1e-5 -3e-5 0 4e-5 1e-5 -2e-5 0
+1 2 1 -2e-18 3e-19 -3e-19 0 2e-5 -1e-5 -3e-5 0 4e-5 1e-5 -2e-5 0
+2 2 1 -1e-18 3e-19 -3e-19 0 2e-5 -1e-5 -3e-5 0 4e-5 1e-5 -2e-5 0
+1 1 2 -2e-18 1e-19 -1e-19 0 2e-5 -1e-5 -3e-5 0 4e-5 1e-5 -2e-5 0
+2 1 2 -1e-18 1e-19 -1e-19 0 2e-5 -1e-5 -3e-5 0 4e-5 1e-5 -2e-5 0
+1 2 2 -2e-18 3e-19 -1e-19 0 2e-5 -1e-5 -3e-5 0 4e-5 1e-5 -2e-5 0
+2 2 2 -1e-18 3e-19 -1e-19 0 2e-5 -1e-5 -3e-5 0 4e-5 1e-5 -2e-5 0

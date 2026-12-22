@@ -1,0 +1,20 @@
+name = "lapack_reference_spd"
+version = "3.12.1"
+license = "BSD-3-Clause"
+author = "Reference-LAPACK contributors"
+maintainer = "Apsis contributors"
+description = "Pinned Reference-LAPACK SPD factor, solve, and inverse closure"
+
+[build]
+auto-executables = false
+auto-examples = false
+auto-tests = false
+module-naming = false
+
+[fortran]
+# Preserve the official fixed-form Fortran sources byte-for-byte.  These
+# compatibility settings are confined to this dependency and do not relax the
+# modern-Fortran checks in the Apsis provider library.
+implicit-typing = true
+implicit-external = true
+source-form = "fixed"

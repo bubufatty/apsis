@@ -1,0 +1,12 @@
+begin_of_head
+product_type gravity_field
+modelname WHU-CASM-UGM2025_2159
+earth_gravity_constant 3.986004415E+14
+radius 6.378136300E+06
+max_degree 0
+tide_system zero_tide
+errors formal
+norm fully_normalized
+key L M C S sigma C sigma S
+end_of_head
+gfc 0 0 1.0 0.0 0.0 0.0

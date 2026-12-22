@@ -1,0 +1,17 @@
+schema=utopia-leap-second-manifest-v1
+format=iers-leap-second-dat
+source_filename=Leap_Second.dat
+provider=IERS
+model=TAI-UTC
+release=Bulletin C 72
+retrieved_utc=2026-07-25T00:00:00Z
+source_uri=https://hpiers.obspm.fr/eoppc/bul/bulc/Leap_Second.dat
+byte_size=1346
+sha256=14A13ABB5ACE6709F0C8C8273DABA87C308D949D09F1C88FE48DD797F9E8D14E
+upstream_sha256=6CB6F5D4B819F2E568E25DB4B0B26D89DEDF031FDFFB18BC94D40F4E94E268D7
+conventions=IERS Bulletin C
+time_scale=UTC
+units=TAI-UTC:second
+valid_from_mjd=41317
+valid_until_mjd=61584
+valid_until_policy=exclusive

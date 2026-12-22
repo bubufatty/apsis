@@ -1,0 +1,16 @@
+schema=utopia-reference-data-manifest-v1
+format=sinex-discontinuity
+source_filename=ITRF2020-u2024-soln-slr.fixture.snx
+provider=IERS ITRS Center hosted by IGN and IPGP
+model=ITRF2020-u2024 SLR solution discontinuities
+release=2025-09-25
+retrieved_utc=2026-07-25T00:00:00Z
+source_uri=https://itrf.ign.fr/ftp/pub/itrf/itrf2020-u2024/ITRF2020-u2024-soln-slr.snx
+byte_size=1527
+sha256=61027455673945844726E44AC0325B3E71CA7808A8F1A637D24B0875B85A0D36
+upstream_sha256=22D726EA648CE4BF89752E9F83AFF41CBA461F244238642C4A9A180867D32C7E
+conventions=SINEX 2.02; YY <= 50 means 2000+YY; YY > 50 means 1900+YY; [start,end)
+time_scale=UTC
+reference_frame=ITRF2020-u2024
+units=epoch:YY:DDD:SSSSS
+extraction_policy=Exact SOLUTION/DISCONTINUITY rows for SLR IDs 1889 7090 7405 7501 7835 7845; wrapper added

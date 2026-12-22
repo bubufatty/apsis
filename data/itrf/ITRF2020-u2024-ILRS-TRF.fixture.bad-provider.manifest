@@ -1,0 +1,17 @@
+schema=utopia-reference-data-manifest-v1
+format=itrf-ssc-sinex
+source_filename=ITRF2020-u2024-ILRS-TRF.fixture.SSC
+provider=caller relabel
+model=ITRF2020-u2024 ILRS station positions and velocities
+release=2025-09-25
+retrieved_utc=2026-07-25T00:00:00Z
+source_uri=https://itrf.ign.fr/ftp/pub/itrf/itrf2020-u2024/ITRF2020-u2024-ILRS-TRF.SSC
+byte_size=9026
+sha256=0A293B32E22F543E62C39F80B6407AA565629ED0DBCBC1F02192902A7B60CAB3
+upstream_sha256=5A5659C861127200B78387D4D14D6B4E9EE6004AE185A34CDAFD53B0497531AD
+conventions=SINEX 2.02; one Julian year = 365.25 days
+time_scale=UTC reference epochs; TT propagation
+reference_frame=ITRF2020-u2024
+units=position:m;velocity:m/y;sigma:matching source quantity
+extraction_policy=Exact SINEX rows for SLR IDs 1889 7090 7405 7501 7817 7835 7845; wrapper added
+reference_epoch_decimal_year=2020.0

@@ -1,0 +1,17 @@
+schema=utopia-leap-second-manifest-v1
+format=iers-leap-second-dat
+source_filename=Leap_Second_negative.dat
+provider=test
+model=TAI-UTC
+release=future-negative-leap
+retrieved_utc=2026-07-25T00:00:00Z
+source_uri=https://example.invalid/negative-leap
+byte_size=580
+sha256=D2835D4C7AA9CA9F2DA9C8DBE9EE5149CAD05AFAAE4659D858E83E1456420682
+upstream_sha256=D2835D4C7AA9CA9F2DA9C8DBE9EE5149CAD05AFAAE4659D858E83E1456420682
+conventions=test
+time_scale=UTC
+units=TAI-UTC:second
+valid_from_mjd=41317
+valid_until_mjd=63000
+valid_until_policy=exclusive
