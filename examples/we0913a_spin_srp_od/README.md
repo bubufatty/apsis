@@ -139,7 +139,7 @@ The 295 quality-screened optical astrometric observations in `data/astrometry/we
 1. **184 Chinese four-telescope Gaia DR3 observations (2022 Feb 6–8, acquired and reduced by the authors)**:
    - Xinglong 2.16 m (`XL216`, NAOC): 72 positions (`group = xinglong20220206`)
    - Xinglong 60 cm (`XL60`, NAOC): 51 positions (`group = xinglong20220207`)
-   - Changchun 1.2 m (`CHANGCHUN`, Changchun Observatory / NAOC): 12 positions (`group = changchun20220207`)
+   - Xiaosuihe 1.2 m (`XIAOSUIHE`, Changchun Observatory / NAOC): 12 positions (`group = xiaosuihe20220207`)
    - Nanshan 1 m NOWT (`N87`, XAO/NAOC): 49 positions (`group = nanshan_1m20220208`)
 2. **111 public optical anchor observations (2022 Jan 15–20, `group = pseudo-MPEC`)**:
    - **Original source**: Public optical astrometry compiled by **Bill Gray (Project Pluto)** in the WE0913A pseudo-MPEC archive (<https://www.projectpluto.com/temp/dscovr.htm>), contributed by eight MPC-coded observatories (`104`, `204`, `718`, `970`, `C95`, `J57`, `J95`, `K19`, `L34`). Included solely to enable one-command end-to-end verification of the 295-observation orbit determination baseline; please cite Gray (2022) and the respective contributing observers when reusing these 111 January positions.

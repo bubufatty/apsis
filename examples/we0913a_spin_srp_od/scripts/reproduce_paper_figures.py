@@ -191,14 +191,14 @@ def main():
                     fontsize=6.2, bbox=dict(boxstyle="round,pad=0.22", fc="#fff8e7", ec=C_AMBER, lw=0.7))
 
     ax = axes[1, 0]
-    x7, c7 = np.array(g_sc["xinglong20220207"]), np.array(g_sc["changchun20220207"])
+    x7, c7 = np.array(g_sc["xinglong20220207"]), np.array(g_sc["xiaosuihe20220207"])
     ax.scatter(x7[:, 0], x7[:, 1], s=18, alpha=0.75, color=C_BLUE,
                label=f"Xinglong 60 cm, Feb 7 (N=51, med {np.median(x7[:,0]):+.2f}\",{np.median(x7[:,1]):+.2f}\")")
     ax.scatter(c7[:, 0], c7[:, 1], s=28, alpha=0.90, color=C_VERM, marker="^",
-               label=f"Changchun 1.2 m, Feb 7 (N=12, RMS {np.sqrt(np.mean(c7[:,0]**2)):.2f}\",{np.sqrt(np.mean(c7[:,1]**2)):.2f}\")")
+               label=f"Xiaosuihe 1.2 m, Feb 7 (N=12, RMS {np.sqrt(np.mean(c7[:,0]**2)):.2f}\",{np.sqrt(np.mean(c7[:,1]**2)):.2f}\")")
     ax.axhline(0, color="k", lw=0.5, ls=":"); ax.axvline(0, color="k", lw=0.5, ls=":")
     ax.set_xlabel(r"$\Delta\alpha\cos\delta$ (arcsec)"); ax.set_ylabel(r"$\Delta\delta$ (arcsec)")
-    ax.set_title("(c) Xinglong 60 cm (WGS84 dome) & Changchun 1.2 m")
+    ax.set_title("(c) Xinglong 60 cm (WGS84 dome) & Xiaosuihe 1.2 m")
     ax.set_xlim(-1.7, 1.7); ax.set_ylim(-1.8, 1.7); ax.grid(True, ls=":", alpha=0.4); ax.legend(loc="lower right", fontsize=5.8, framealpha=0.92)
     plt.tight_layout()
     fig.savefig(OUT_DIR / "fig2_astrometry_residuals.pdf")
@@ -236,9 +236,9 @@ def main():
         ph = (ts % P_FULL) / P_FULL
         ax.scatter(ph, ms - np.median(ms), s=16, color=col, alpha=0.85, label=grp)
         if grp == "xinglong20220207":
-            tc = np.array([x[0] - t0_p for x in p_by_g["changchun20220207"]])
-            mc = np.array([x[1] for x in p_by_g["changchun20220207"]])
-            ax.scatter((tc % P_FULL) / P_FULL, mc - np.median(mc), s=24, marker="^", color=C_VERM, label="changchun20220207")
+            tc = np.array([x[0] - t0_p for x in p_by_g["xiaosuihe20220207"]])
+            mc = np.array([x[1] for x in p_by_g["xiaosuihe20220207"]])
+            ax.scatter((tc % P_FULL) / P_FULL, mc - np.median(mc), s=24, marker="^", color=C_VERM, label="xiaosuihe20220207")
         ax.invert_yaxis()
         ax.set_xlabel(f"Rotational Phase ($P_{{\\mathrm{{full}}}}={P_FULL:.2f}$ s)")
         ax.set_ylabel("Reduced Relative Mag (inv.)")

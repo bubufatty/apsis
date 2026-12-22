@@ -82,7 +82,7 @@ def main():
         "pseudo-MPEC": 111,
         "xinglong20220206": 72,
         "xinglong20220207": 52,
-        "changchun20220207": 12,
+        "xiaosuihe20220207": 12,
         "nanshan_1m20220208": 49,
     }
     for g, exp_n in expected_counts.items():
@@ -93,7 +93,7 @@ def main():
     assert len(phot_rows) == 209, f"Expected 209 photometry rows, got {len(phot_rows)}"
     p_counts = Counter(r["group"] for r in phot_rows)
     for g, exp_n in [("xinglong20220206", 70), ("xinglong20220207", 51),
-                     ("changchun20220207", 12), ("nanshan_1m20220208", 76)]:
+                     ("xiaosuihe20220207", 12), ("nanshan_1m20220208", 76)]:
         assert p_counts[g] == exp_n, f"Phot {g}: got {p_counts[g]}, expected {exp_n}"
         print(f"  [PASS] Photometry arc {g:20s}: N = {p_counts[g]}")
 
@@ -177,7 +177,7 @@ def main():
         for o, r in zip(obs_rows, res_rows):
             by_grp[o["group"]].append((float(r["res1"]), float(r["res2"])))
         print(f"  {label}:")
-        for g in ["pseudo-MPEC", "xinglong20220206", "xinglong20220207", "changchun20220207", "nanshan_1m20220208"]:
+        for g in ["pseudo-MPEC", "xinglong20220206", "xinglong20220207", "xiaosuihe20220207", "nanshan_1m20220208"]:
             arr = np.array(by_grp[g])
             med = np.median(arr, axis=0)
             rms = np.sqrt(np.mean(arr ** 2, axis=0))

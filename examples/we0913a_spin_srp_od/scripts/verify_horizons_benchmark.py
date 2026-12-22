@@ -51,7 +51,7 @@ def main():
 
     counts = Counter(r["station"] for r in obs)
     assert len(obs) == 244, f"Expected 244 synthetic obs, got {len(obs)}"
-    for code in ("XL216", "XL60", "CHANGCHUN", "N87"):
+    for code in ("XL216", "XL60", "XIAOSUIHE", "N87"):
         lo, la, hkm = ecef_to_geod(*sta[code])
         assert counts[code] == 61
         print(f"  Dome {code:10s}: {la:.6f}N, {lo:.6f}E, {hkm*1000:.1f} m  (N={counts[code]} Horizons obs)")

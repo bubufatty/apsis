@@ -92,7 +92,7 @@ def main():
 
     # 3. Intrinsic phase-folded repeatability (6-harmonic full-period Fourier residual)
     print(f"\n[3] Intrinsic Full-Period Repeatability (sigma_fold, 6 harmonics of P={best_p:.3f} s):")
-    for g in ["xinglong20220206", "xinglong20220207", "changchun20220207", "nanshan_1m20220208"]:
+    for g in ["xinglong20220206", "xinglong20220207", "xiaosuihe20220207", "nanshan_1m20220208"]:
         t, m, _ = data[g]
         nh = 4 if len(t) < 20 else 6
         _, _, res = fit_fourier(t, m, best_p, n_harm=nh)
