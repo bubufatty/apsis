@@ -198,19 +198,11 @@ def main() -> int:
     print(f"  use_astrometry=true : {n_ast} rows ({n_mpec} Bill Gray pseudo-MPEC + {n_ast - n_mpec} domestic Gaia DR3)")
     print(f"  use_photometry=true : {n_pho} rows (domestic Gaia DR3)")
 
-    if not args.skip_photometry:
-        print("\n" + "=" * 74)
-        print("[Step 1/3] Photometry -> Rotational Period (from unified table flag use_photometry=true)")
-        print("=" * 74)
-        res = subprocess.run([sys.executable, str(ROOT / "scripts" / "reproduce_period_photometry.py")], cwd=str(ROOT))
-        if res.returncode != 0:
-            return res.returncode
-
     exe = find_apsis_exe()
     eop_man = build_eop_slice(REPO_ROOT, out_dir, 59590, 59650, prefer_finals2000a=True)
 
     print("\n" + "=" * 74)
-    print(f"[Step 2/3] Stage-1 Apsis OD (Cannonball, {n_mpec} Jan pseudo-MPEC obs, NO state -> native Gauss IOD)")
+    print(f"[Step 1/3] Stage-1 Apsis OD (Cannonball, {n_mpec} Jan pseudo-MPEC obs, NO state -> native Gauss IOD)")
     print("=" * 74)
     nml1 = out_dir / "stage1_jan_cannonball.nml"
     write_namelist(nml1, EPOCH_UTC, None, None, "cannonball", eop_man, jan_csv, 0.0, False)
@@ -246,6 +238,57 @@ def main() -> int:
     print(f"\n  Forecast written    : {out_dir / 'fit.forecast.csv'}")
     print(f"  Residuals written   : {out_dir / 'fit.residuals.csv'}")
     print(f"  Solution JSON       : {out_dir / 'fit.solution.json'}")
+    if not args.skip_photometry:
+        print("\n" + "=" * 74)
+        print("[Step 3/3] Live Photometry Reduction & Spin Period (back-computed from Apsis orbit)")
+        print("=" * 74)
+        # Export a 22-day ephemeris starting at epoch_utc (2022-01-18..2022-02-09) to cover all Feb 6-8 photometry frames
+        ephem_nml = out_dir / "phot_ephem.nml"
+        ephem_csv = out_dir / "phot_ephem.csv"
+        ephem_gcrs = out_dir / "phot_ephem.gcrs.csv"
+        cfg = MODELS[args.model]
+        ephem_lines = [
+            "&cislunar",
+            f"  epoch_utc = '{sol['epoch_utc']}'",
+            "  state_frame = 'GCRS'",
+            f"  state = {', '.join(repr(float(v)) for v in sol['parameters'][:6])}",
+            "  ephemeris = 'DE442'",
+            f"  srp_mode = '{cfg['srp_mode']}'",
+            f"  mass_kg = {cfg['mass_kg']}",
+            f"  eop_manifest = '{eop_man.as_posix()}'",
+            "  span_days = 22.0",
+            "  output_step_seconds = 60.0",
+        ]
+        if cfg["srp_mode"] == "cannonball":
+            ephem_lines.append(f"  srp_area_m2 = {cfg['srp_area_m2']}")
+            ephem_lines.append(f"  srp_reflectivity = {cfg['srp_reflectivity']}")
+        else:
+            if cfg["srp_table"]:
+                ephem_lines.append(f"  srp_table_file = '{(ROOT / cfg['srp_table']).as_posix()}'")
+            for pid, val in zip(sol["parameter_ids"], sol["parameters"]):
+                if pid == "srp.cylinder_scale":
+                    ephem_lines.append(f"  srp_cylinder_scale = {float(val)}")
+                elif pid == "srp.spin_axis_ra_deg":
+                    ephem_lines.append(f"  spin_axis_ra_deg = {float(val)}")
+                elif pid == "srp.spin_axis_dec_deg":
+                    ephem_lines.append(f"  spin_axis_dec_deg = {float(val)}")
+        ephem_lines.append("/")
+        ephem_nml.write_text("\n".join(ephem_lines) + "\n", encoding="utf-8")
+        rf = subprocess.run(
+            [
+                str(exe), "--forecast", str(ephem_nml), "--regime", "cislunar",
+                "--output", str(ephem_csv), "--gcrs-output", str(ephem_gcrs),
+                "--data-root", str(REPO_ROOT),
+            ],
+            cwd=str(REPO_ROOT),
+        )
+        if rf.returncode != 0:
+            return rf.returncode
+        cmd_ph = [sys.executable, str(ROOT / "scripts" / "reproduce_period_photometry.py"), "--ephemeris", str(ephem_gcrs)]
+        res = subprocess.run(cmd_ph, cwd=str(ROOT))
+        if res.returncode != 0:
+            return res.returncode
+
     print("\n  Note: Plotting is separate -> python scripts/reproduce_paper_figures.py")
     return 0
 
