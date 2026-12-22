@@ -127,7 +127,7 @@ python deploy.py --fetch-data --build-tests --tests
 | **Closed-loop 3D-SRP (Falcon 9 Stage 2, 4 variants)** | 439.17–440.76 / 582 | **1.406–1.630 km** | **1.497–1.766 km** |
 | **Independent `Apsis` validation vs. JPL Horizons** | 2022 CJ5 (`N=244`) | **1.94 m / 1.38 mas** | `<0.02 mas` inter-dome; `0.97 mm` 71 d round-trip |
 
-数据目录说明：`data/astrometry/we0913a_domestic_gaia_dr3_minimal.csv` 为 271 帧国内四台望远镜 Gaia DR3 简化测量表（含 `filter`、`mag_band`、`mag_gaia_g` 字段，不含 `CF25`）；`data/astrometry/we0913a_od_296obs.csv` 为完整 296 点 v7 定轨输入。
+数据目录说明：`data/we0913a_unified_measurements.csv` 为**统一原始测量表**（共 326 行，通过 `use_astrometry` / `use_photometry` 质量标识筛选：天测 `296` 行 = `111` 条 Bill Gray 伪 MPEC + `185` 条国内四台望远镜 Gaia DR3；测光 `209` 行；含 `filter`、`mag_band`、`mag_gaia_g` 字段，不含 `CF25`，兴隆 2.16 m 为 `XL216`）。`data/we0913a_pseudo_mpec_jan2022.csv` 同时保留独立的 111 条 Bill Gray (Project Pluto) 伪 MPEC 原始归档。
 
 ## License & Provenance
 Apsis original code is released under the MIT License (`LICENSE`). See `THIRD_PARTY_NOTICES.md` for bundled scientific libraries (IAU SOFA, Reference LAPACK, NRLMSIS 2.1) and external data notices.

@@ -94,7 +94,29 @@ def find_apsis_exe() -> Path:
     return exe
 
 
-def write_namelist(out_dir: Path, model_key: str, eop_manifest: Path, forecast_days: float) -> Path:
+def extract_from_unified_table(out_dir: Path) -> tuple[Path, int, int, int]:
+    """Read the single unified measurement CSV and split by quality flags."""
+    unified_path = ROOT / "data" / "we0913a_unified_measurements.csv"
+    rows = list(csv.DictReader(unified_path.open("r", encoding="utf-8")))
+    ast_rows = [r for r in rows if r["use_astrometry"].strip().lower() == "true"]
+    pho_rows = [r for r in rows if r["use_photometry"].strip().lower() == "true"]
+    n_mpec = sum(1 for r in ast_rows if r["source"].strip() == "pseudo-MPEC")
+
+    ast_csv = out_dir / "obs_astrometry_296.csv"
+    with ast_csv.open("w", encoding="utf-8", newline="\n") as f:
+        w = csv.writer(f)
+        w.writerow(["utc", "type", "station", "value1", "value2", "sigma1", "sigma2", "convention", "group"])
+        for r in ast_rows:
+            w.writerow([
+                r["utc"], "RADEC", r["station"],
+                r["ra_deg"], r["dec_deg"],
+                r["sigma_ra_arcsec"], r["sigma_dec_arcsec"],
+                r["convention"] or "astrometric", r["group"],
+            ])
+    return ast_csv, len(ast_rows), n_mpec, len(pho_rows)
+
+
+def write_namelist(out_dir: Path, model_key: str, eop_manifest: Path, obs_csv: Path, forecast_days: float) -> Path:
     cfg = MODELS[model_key]
     lines = [
         "&cislunar_od",
@@ -110,7 +132,7 @@ def write_namelist(out_dir: Path, model_key: str, eop_manifest: Path, forecast_d
         f"  initial_state_cutoff_utc = '{EPOCH_UTC}'",
         "  initial_state_from_arc_observations = .true.",
         f"  station_file = '{(ROOT / 'data/stations/we0913a_stations_wgs84.csv').as_posix()}'",
-        f"  observation_file = '{(ROOT / 'data/astrometry/we0913a_od_296obs.csv').as_posix()}'",
+        f"  observation_file = '{obs_csv.as_posix()}'",
         f"  forecast_days = {forecast_days}",
         "  output_step_seconds = 60.0",
     ]
@@ -159,20 +181,26 @@ def main() -> int:
         return 2
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    print("=" * 74)
+    print("[Input] Loading single unified table: data/we0913a_unified_measurements.csv")
+    ast_csv, n_ast, n_mpec, n_pho = extract_from_unified_table(out_dir)
+    print(f"  use_astrometry=true : {n_ast} rows ({n_mpec} Bill Gray pseudo-MPEC + {n_ast - n_mpec} domestic Gaia DR3)")
+    print(f"  use_photometry=true : {n_pho} rows (domestic Gaia DR3)")
+
     if not args.skip_photometry:
-        print("=" * 74)
-        print("[Step 1/3] Photometry -> Rotational Period (209 raw measurements)")
+        print("\n" + "=" * 74)
+        print("[Step 1/3] Photometry -> Rotational Period (from unified table flag use_photometry=true)")
         print("=" * 74)
         res = subprocess.run([sys.executable, str(ROOT / "scripts" / "reproduce_period_photometry.py")], cwd=str(ROOT))
         if res.returncode != 0:
             return res.returncode
 
     print("\n" + "=" * 74)
-    print(f"[Step 2/3] Apsis Cislunar OD from 296 observations (model={args.model})")
+    print(f"[Step 2/3] Apsis Cislunar OD from {n_ast} observations (model={args.model})")
     print("=" * 74)
     exe = find_apsis_exe()
     eop_man = build_eop_slice(REPO_ROOT, out_dir, 59590, 59650, prefer_finals2000a=True)
-    nml = write_namelist(out_dir, args.model, eop_man, args.forecast_days)
+    nml = write_namelist(out_dir, args.model, eop_man, ast_csv, args.forecast_days)
     cmd = [
         str(exe),
         "--od", str(nml),

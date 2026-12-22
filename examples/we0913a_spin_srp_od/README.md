@@ -26,7 +26,9 @@ examples/we0913a_spin_srp_od/
 ├── LICENSE
 ├── requirements.txt
 ├── data/
-│   ├── README.md                                  # Detailed schemas & explicit provenance of all 295 obs
+│   ├── README.md                                  # Detailed schemas & explicit provenance of all 296 obs
+│   ├── we0913a_unified_measurements.csv           # SINGLE unified table (326 rows: use_astrometry=true -> 296, use_photometry=true -> 209)
+│   ├── we0913a_pseudo_mpec_jan2022.csv            # 111 public Bill Gray (Project Pluto) pseudo-MPEC Jan 15–20 obs
 │   ├── stations/
 │   │   ├── we0913a_stations_wgs84.csv             # Table 1: True-WGS84 per-dome coordinates (+ MPC sites)
 │   │   └── we0913a_stations_legacy_b54.csv        # Legacy Beijing-54 Xinglong coordinates (datum audit)

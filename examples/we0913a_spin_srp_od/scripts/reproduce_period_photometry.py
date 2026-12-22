@@ -34,8 +34,9 @@ def fit_fourier(t: np.ndarray, y: np.ndarray, period: float, n_harm: int):
 
 
 def main():
-    rows = list(csv.DictReader((ROOT / "data/photometry/we0913a_photometry_209pts.csv").open(encoding="utf-8")))
-    assert len(rows) == 209, f"Expected 209 rows, got {len(rows)}"
+    all_rows = list(csv.DictReader((ROOT / "data/we0913a_unified_measurements.csv").open(encoding="utf-8")))
+    rows = [r for r in all_rows if r["use_photometry"].strip().lower() == "true"]
+    assert len(rows) == 209, f"Expected 209 photometry rows, got {len(rows)}"
 
     by_grp = defaultdict(list)
     for r in rows:
