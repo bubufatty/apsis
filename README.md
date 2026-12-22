@@ -62,12 +62,14 @@ Prerequisites: compiled `apsis` binary and external NASA kernels (`python deploy
 cd examples/we0913a_spin_srp_od
 
 # Zero Python IOD, zero initial state vector:
-#   Step 1: 209 photometric measurements (use_photometry=true) -> rotational period
-#   Step 2: Stage-1 Apsis OD (111 Jan pseudo-MPEC obs, state omitted -> native Fortran Gauss IOD)
-#   Step 3: Stage-2 Apsis joint OD (all 296 obs + selected BVH 3D-SRP force table, from Stage-1)
+#   Step 1: Stage-1 Apsis OD (111 Jan pseudo-MPEC obs, state omitted -> native Fortran Gauss IOD)
+#   Step 2: Stage-2 Apsis joint OD (all 296 obs + selected BVH 3D-SRP force table, from Stage-1)
+#   Step 3: Export 22-day GCRS ephemeris (phot_ephem.gcrs.csv) and back-compute topocentric
+#           range_km, light_time_s, solar phase_deg, t_em, and mag_reduced live for all 209
+#           photometric points (use_photometry=true) -> rotational period (P_full = 179.804 s)
 # Available models: cannonball | free_cylinder | cz3c_eng | cz3c_eng_therm | falcon9_eng | falcon9_eng_therm
 python run_we0913a_od.py --model cz3c_eng
-# Outputs: runs/cz3c_eng/stage1.solution.json, fit.solution.json, fit.residuals.csv, fit.forecast.csv
+# Outputs: runs/cz3c_eng/stage1.solution.json, fit.solution.json, fit.residuals.csv, fit.forecast.csv, phot_ephem.gcrs.csv
 ```
 
 #### 2. Standalone Figure Reproduction (Figures 1-6, separate from OD/verification)
@@ -90,7 +92,8 @@ Or run each verification script individually:
 # (1) Verify Tables 1, 3, 4, 5, 6 and formal covariance ellipses (v7, N=296)
 python scripts/verify_all_paper_tables.py
 
-# (2) Recompute spin period (P_full = 179.804 s, R^2 = 0.890) and fore-aft asymmetry
+# (2) Recompute spin period (P_full = 179.804 s) via live Eq. 1 reduction & fore-aft asymmetry
+#     (pass --ephemeris runs/cz3c_eng/phot_ephem.gcrs.csv to back-compute range/light-time/phase live)
 python scripts/reproduce_period_photometry.py
 
 # (3) Verify Blender BVH 3D-SRP force tables against the analytical spinning cylinder
