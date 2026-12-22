@@ -71,8 +71,9 @@ examples/we0913a_spin_srp_od/
 Requires a compiled `apsis` binary and external NASA kernels (`python deploy.py --fetch-data` from the repo root):
 
 ```bash
-# Solves rotational period (209 photometry pts), runs Apsis cislunar OD (296 obs + WGS84 domes + 3D-SRP table),
-# and propagates through the 2022-03-04 lunar impact window (no plotting).
+# Reads data/we0913a_unified_measurements.csv (use_photometry=true -> 209 pts, use_astrometry=true -> 296 obs).
+# Python performs NO IOD and passes NO initial state; Apsis runs native Fortran Gauss angles-only IOD
+# on the 111 Jan pseudo-MPEC obs (Stage 1), then solves the full 296-obs joint 3D-SRP model (Stage 2).
 python run_we0913a_od.py --model cz3c_eng
 # Available models: cannonball | free_cylinder | cz3c_eng | cz3c_eng_therm | falcon9_eng | falcon9_eng_therm
 ```

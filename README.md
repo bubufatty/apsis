@@ -8,8 +8,6 @@ A clean-room Modern Fortran (Fortran 2008+) precision orbit determination (OD) a
 
 > **AI Authorship Disclosure**: This engineering codebase (`Apsis`) was written with **Google Gemini** under the direction and verification of the repository maintainers.
 
-> **Chinese User Guide** (Web GUI, minimal CLI, and workflow documentation): see [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
-
 ## Key Capabilities
 - **Integrators**: 14th-order Adams-Bashforth-Moulton / Stormer-Cowell (`apsis_ksg`) with compensated accumulation, plus 15th-order Gauss-Radau (`apsis_ias15`).
 - **Near-Earth Physics (`GCRS`)**: EGM2008 gravity, IERS 2010 solid Earth + pole tide, FES2014b ocean tide, DE430/DE442 third-body, PPN relativity, 6+2 Box-Wing SRP + **Sentman (1961)** free-molecular drag using NRLMSIS 2.1 temperature & species composition, **Knocke (1988)** Earth albedo/IR pressure, and **SLERP** measured attitude tables with nominal yaw-steering fallback.
@@ -63,14 +61,13 @@ Prerequisites: compiled `apsis` binary and external NASA kernels (`python deploy
 ```bash
 cd examples/we0913a_spin_srp_od
 
-# Zero hardcoded state vector:
+# Zero Python IOD, zero initial state vector:
 #   Step 1: 209 photometric measurements (use_photometry=true) -> rotational period
-#   Step 2: Pure angles-only Gauss IOD + 2-body LS on Jan 15-20 pseudo-MPEC obs
-#   Step 3: Stage-1 Apsis OD (Cannonball on 111 Jan pseudo-MPEC obs)
-#   Step 4: Stage-2 Apsis joint OD (all 296 obs + selected BVH 3D-SRP force table)
+#   Step 2: Stage-1 Apsis OD (111 Jan pseudo-MPEC obs, state omitted -> native Fortran Gauss IOD)
+#   Step 3: Stage-2 Apsis joint OD (all 296 obs + selected BVH 3D-SRP force table, from Stage-1)
 # Available models: cannonball | free_cylinder | cz3c_eng | cz3c_eng_therm | falcon9_eng | falcon9_eng_therm
 python run_we0913a_od.py --model cz3c_eng
-# Outputs: runs/cz3c_eng/fit.solution.json, fit.residuals.csv, fit.forecast.csv
+# Outputs: runs/cz3c_eng/stage1.solution.json, fit.solution.json, fit.residuals.csv, fit.forecast.csv
 ```
 
 #### 2. Standalone Figure Reproduction (Figures 1-6, separate from OD/verification)
@@ -118,7 +115,7 @@ python deploy.py --fetch-data --build-tests --tests
 ```
 `tools/fetch_data.py` downloads `de430.bsp`, `de442s.bsp`, `gggrx_1200a_sha.tab`, and `moon_pa_de440_200625.bpc` directly from NASA JPL NAIF / PDS Geosciences with SHA-256 verification (third-party large binaries are not redistributed in this repository).
 
-#### Key Quantitative Benchmarks (True WGS84 Per-Dome, v7 `N=296`, `CF25` excluded, Xinglong 2.16 m labeled `XL216`)
+#### Key Quantitative Benchmarks (True WGS84 Per-Dome, v7 `N=296`, Xinglong 2.16 m labeled `XL216`)
 
 | Model / Benchmark | chi2 / dof | Spherical Moon LROC | SLDEM2015 DEM LROC |
 | :--- | :---: | :---: | :---: |
@@ -129,7 +126,7 @@ python deploy.py --fetch-data --build-tests --tests
 | **Closed-loop 3D-SRP (Falcon 9 Stage 2, 4 variants)** | 439.17-440.76 / 582 | **1.406-1.630 km** | **1.497-1.766 km** |
 | **Independent `Apsis` validation vs. JPL Horizons** | 2022 CJ5 (`N=244`) | **1.94 m / 1.38 mas** | `<0.02 mas` inter-dome; `0.97 mm` 71 d round-trip |
 
-Data note: `data/we0913a_unified_measurements.csv` is the **single unified raw measurement table** (326 rows selected via `use_astrometry` and `use_photometry` quality flags: 296 astrometric = 111 Bill Gray pseudo-MPEC + 185 domestic Gaia DR3; 209 photometric; includes `filter`, `mag_band`, and `mag_gaia_g`, with `CF25` excluded and station labels `XL216`, `XL60`, `XIAOSUIHE`, `N87`). `data/we0913a_pseudo_mpec_jan2022.csv` also preserves the 111 public Bill Gray (Project Pluto) pseudo-MPEC observations as a standalone archive.
+Data note: `data/we0913a_unified_measurements.csv` is the **single unified raw measurement table** (326 rows selected via `use_astrometry` and `use_photometry` quality flags: 296 astrometric = 111 Bill Gray pseudo-MPEC + 185 domestic Gaia DR3; 209 photometric; includes `filter`, `mag_band`, and `mag_gaia_g`, with station labels `XL216`, `XL60`, `XIAOSUIHE`, `N87`). `data/we0913a_pseudo_mpec_jan2022.csv` also preserves the 111 public Bill Gray (Project Pluto) pseudo-MPEC observations as a standalone archive.
 
 ## License & Provenance
 Apsis original code is released under the MIT License (`LICENSE`). See `THIRD_PARTY_NOTICES.md` for bundled scientific libraries (IAU SOFA, Reference LAPACK, NRLMSIS 2.1) and external data notices.

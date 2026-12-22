@@ -4,45 +4,31 @@
 
 - **`we0913a_stations_wgs84.csv`** — Exact geocentric ITRF Cartesian coordinates `(x_m, y_m, z_m)` used for all nominal orbit determinations in the paper (Table 1).
   - Chinese domes (satellite-verified true WGS84):
-    - `XL216` — Xinglong 2.16 m reflector dome (`40.396034°N, 117.574290°E, 960 m`; explicitly labeled `XL216` rather than MPC code `327`)
+    - `XL216` — Xinglong 2.16 m reflector dome (`40.396034°N, 117.574290°E, 960 m`)
     - `XL60` — Xinglong 1968 60 cm prime-focus reflector dome (`40.396031°N, 117.577881°E, 945 m`, 304.4 m due east of 2.16 m)
     - `XIAOSUIHE` — Xiaosuihe 1.2 m electro-optical telescope (`43.824400°N, 126.330460°E, 320 m`)
     - `N87` — Nanshan 1 m Wide-Field Telescope NOWT (`43.4736°N, 87.1750°E, 2040 m`, MPC N87)
   - Public January MPC observatories (`104`, `204`, `718`, `970`, `C95`, `J57`, `J95`, `K19`, `L34`): standard JPL Horizons / MPC ITRF93 coordinates.
-- **`we0913a_stations_legacy_b54.csv`** — Legacy Beijing-54-shifted Xinglong coordinates (`216.1 m` / `300.1 m` offset) archived solely to reproduce the ~3 km geodetic datum audit in Section 5.3.
+- **`we0913a_stations_legacy_b54.csv`** — Legacy Beijing-54-shifted Xinglong coordinates (`216.1 m` / `300.1 m` offset) archived solely to reproduce the geodetic datum audit in Section 5.3.
 
-## 2. Optical Astrometry (`data/astrometry/`)
+## 2. Unified Raw Measurement Table (`data/we0913a_unified_measurements.csv`, 326 rows)
 
-### `we0913a_od_296obs.csv` (296 quality-screened v7 OD observations)
+A single unified table combines both astrometric and photometric reductions, selected downstream by explicit quality flags:
 
-| Column | Unit / Type | Description |
-| :--- | :--- | :--- |
-| `utc` | ISO-8601 UTC | Mid-exposure timestamp (`xinglong20220206` exhibits a `+19.22 +/- 0.45 s` clock offset solved jointly in OD) |
-| `type` | string | Observation type (`RADEC`) |
-| `station` | string | Station identifier matching `we0913a_stations_wgs84.csv` |
-| `value1`, `value2` | deg | Topocentric astrometric BCRS/ICRS RA and Dec (one-way light-time; annual aberration cancels differentially) |
-| `sigma1`, `sigma2` | arcsec | Assigned per-frame astrometric uncertainties (`sqrt(sigma_WCS^2 + sigma_floor^2)`) |
-| `convention` | string | `astrometric` |
-| `group` | string | Observing arc identifier |
+- `use_astrometry=true`: **296 observations** (used by `apsis` OD)
+  - **111 public January anchor observations** (2022 Jan 15–20, `source=pseudo-MPEC`, `group=pseudo-MPEC`): publicly compiled optical astrometry archived by **Bill Gray (Project Pluto)** at <https://www.projectpluto.com/temp/dscovr.htm> (MPC codes `104`, `204`, `718`, `970`, `C95`, `J57`, `J95`, `K19`, `L34`).
+  - **185 domestic Gaia DR3 observations** (2022 Feb 6–8, `source=domestic_gaia_dr3`): `xinglong20220206` (`XL216`, 72), `xinglong20220207` (`XL60`, 52), `xiaosuihe20220207` (`XIAOSUIHE`, 12), `nanshan_1m20220208` (`N87`, 49).
+- `use_photometry=true`: **209 differential photometric points** across the four domestic arcs (`xinglong20220206`: 70, `xinglong20220207`: 51, `xiaosuihe20220207`: 12, `nanshan_1m20220208`: 76).
 
-**Explicit Provenance of the Two Subsets:**
-- **185 domestic Gaia DR3 observations (2022 Feb 6–8, authors' original data)**:
-  - `xinglong20220206` (`XL216`, 72 obs), `xinglong20220207` (`XL60`, 52 obs), `xiaosuihe20220207` (`XIAOSUIHE`, 12 obs), `nanshan_1m20220208` (`N87`, 49 obs).
-- **111 public January anchor observations (2022 Jan 15–20, `group = pseudo-MPEC`)**:
-  - **Source**: Publicly compiled optical astrometry archived by **Bill Gray (Project Pluto)** at <https://www.projectpluto.com/temp/dscovr.htm> (original MPC-format public reports from observatories `104`, `204`, `718`, `970`, `C95`, `J57`, `J95`, `K19`, and `L34`). Included with full attribution so readers can verify the exact 295-observation arc without manual format conversion.
+Key columns include `utc`, `source`, `group`, `station`, `use_astrometry`, `use_photometry`, `ra_deg`, `dec_deg`, `sigma_ra_arcsec`, `sigma_dec_arcsec`, `convention`, `filter`, `mag_band`, `mag_gaia_g`, `mag_raw`, `mag_reduced`, `clock_corr_s`, `exposure_s`, `range_km`, `phase_deg`, `light_time_s`, `t_em_unix`, `frame`, `sigma_wcs_arcsec`, `sip_order`, `n_ref`, `in_hull`, `usable_strict`, and `method`.
 
-### `we0913a_domestic_gaia_dr3_minimal.csv` (271 domestic Gaia DR3 frames, CF25 excluded)
+- **`we0913a_pseudo_mpec_jan2022.csv`** — Standalone copy of the 111 public Bill Gray (Project Pluto) pseudo-MPEC observations for convenience.
 
-Minimal frame-level reduction catalog across the four Chinese telescopes used in the paper (`XL216`: 75, `XL60`: 61, `XIAOSUIHE`: 12, `NS1M`: 123; regenerated from `WE0913A_unified_dr3_measurements.csv` with `CF25` excluded) including instrument filter (`filter`), native-passband calibrated magnitude (`mag_band`: `G` for `Clear`, `R_C` for `R`, `r_SDSS` for `r`, `V_J` for `V`), unified Gaia DR3 `G`-band magnitude (`mag_gaia_g`), out-of-sample 20% WCS holdout residuals (`sigma_wcs_arcsec`), SIP polynomial order (`sip_order`), training star count (`n_ref`), convex-hull flag (`in_hull`), strict quality flag (`usable_strict`), and reduction method (`DR3_WIN`, `DR3_PSFEX`, `DR3_TMPL1D`).
+## 3. Photometric Valley Scans (`data/photometry/`)
 
-> Note: `we0913a_od_296obs.csv` is the quality-screened v7 unified Gaia DR3 OD subset (with `CF25` excluded) corresponding directly to `results/summary_v7_od.json` and `results/sldem2015_impacts_v7.json`.
-
-## 3. Differential Photometry (`data/photometry/`)
-
-- **`we0913a_photometry_209pts.csv`** — Exact 209 Gaia DR3 differential photometric points across the four domestic arcs (`xinglong20220206`: 70, `xinglong20220207`: 51, `xiaosuihe20220207`: 12, `nanshan_1m20220208`: 76) with raw UTC, clock correction, per-frame exposure duration (`exposure_s`), geocentric range (`range_km`), solar phase angle (`phase_deg`), one-way light time (`light_time_s`), emission-time UNIX seconds (`t_em_unix`), and physically reduced magnitude (`mag_reduced`, Eq. 1).
-- **`valley_photometry_wgs84_cz3c.json`** & **`valley_photometry_wgs84_falcon9.json`** — Pure observation-domain 10-point 3D ray-traced photometric RMS scans along the true-WGS84 astrometric valley (Fig. 5b).
+- **`valley_photometry_wgs84_cz3c.json`** & **`valley_photometry_wgs84_falcon9.json`** — Pure observation-domain 10-point 3D ray-traced photometric RMS scans along the true-WGS84 astrometric valley (providing the spin-axis prior for `run_we0913a_od.py`).
 
 ## 4. Independent `Apsis` Verification Benchmark (`data/validation/`)
 
-- **`cj5_4tel_wgs84_obs.csv`** — 244 synthetic topocentric astrometric RA/Dec observations (`QUANTITIES='1'`, `CENTER='coord@399'`) of natural near-Earth cislunar flyby asteroid `2022 CJ5` (2022 Feb 8–13, 2 h cadence) generated by NASA JPL Horizons at the **exact four true-WGS84 Chinese domes of Table 1**.
+- **`cj5_4tel_wgs84_obs.csv`** — 244 synthetic topocentric astrometric RA/Dec observations (`QUANTITIES='1'`, `CENTER='coord@399'`) of natural near-Earth cislunar flyby asteroid `2022 CJ5` (2022 Feb 8–13, 2 h cadence) generated by NASA JPL Horizons at the exact four true-WGS84 Chinese domes of Table 1.
 - **`apsis_validation_clean.json`** & **`receipt_clean.json`** — Verified outputs and execution receipt for all four standalone `Apsis` verification benchmarks (Section 3.4, Table 3).

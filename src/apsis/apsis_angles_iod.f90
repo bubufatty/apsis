@@ -470,12 +470,14 @@ contains
     integer(ik), intent(in), optional :: refine_iterations
 
     integer(ik), allocatable :: ang_idx(:)
-    integer(ik) :: i, n_ang, k, j, idx3(3)
+    integer(ik) :: i, n_ang, k, j, idx3(3), i1_pos, i2_pos, i3_pos, it, anchors(3), ia
     real(rk) :: times3(3), obs_pos3(3, 3), los3(3, 3)
     real(rk) :: az_rad, el_rad, u_enu(3), u_itrs(3), r_min, r_max
-    real(rk) :: t_first, t_last, t_mid, best_d, d_cur
+    real(rk) :: t_first, t_last, t_mid, best_d, d_cur, dt_targets(6), t_anchor, dt_try, d1, d3
     type(earth_orientation_result_t) :: ori
+    type(angles_iod_result_t) :: try_res
     integer(ik) :: n_ref
+    logical :: has_guess
 
     result = angles_iod_result_t()
     n_ang = 0_ik
@@ -526,46 +528,110 @@ contains
       return
     end if
 
-    do k = 1_ik, 3_ik
-      j = idx3(k)
-      times3(k) = obs(j)%t_s
-      obs_pos3(:, k) = obs(j)%sta_gcrs
-      if (obs(j)%kind == obs_kind_radec) then
-        los3(:, k) = radec_to_unit_vector(obs(j)%val(1) * apsis_deg_to_rad, &
-            obs(j)%val(2) * apsis_deg_to_rad)
-      else
-        az_rad = obs(j)%val(1) * apsis_deg_to_rad
-        el_rad = obs(j)%val(2) * apsis_deg_to_rad
-        u_enu = [sin(az_rad) * cos(el_rad), cos(az_rad) * cos(el_rad), sin(el_rad)]
-        u_itrs = matmul(obs(j)%sta_enu_itrs, u_enu)
-        ori = celestial_to_terrestrial_at_utc(obs(j)%utc_epoch, eop_table)
-        if (.not. ori%has_value) then
-          result%status = iod_status_invalid_input
-          result%message = 'EOP transform failed converting AZEL observation to GCRS'
-          return
-        end if
-        los3(:, k) = matmul(transpose(ori%rotation%matrix), u_itrs)
-      end if
-    end do
-
     r_min = default_earth_radius_m
     if (present(min_radius_m)) r_min = min_radius_m
     r_max = default_max_radius_m
     if (present(max_radius_m)) r_max = max_radius_m
     n_ref = 20_ik
     if (present(refine_iterations)) n_ref = refine_iterations
+    has_guess = .false.
+    if (present(r_guess_m)) has_guess = (r_guess_m > 0.0_rk)
 
-    if (present(r_guess_m)) then
-      if (r_guess_m > 0.0_rk) then
-        call gauss_angles_iod(times3, obs_pos3, los3, mu, result, &
-            min_radius_m=r_min, max_radius_m=r_max, refine_iterations=n_ref, r_guess_m=r_guess_m)
-        result%triplet_obs_indices = idx3
-        return
-      end if
+    ! For short arcs (<= 2 days), try the full-span triplet (first, mid, last) first.
+    if ((t_last - t_first) <= 172800.0_rk) then
+      call try_triplet(idx3, result)
+      if (result%valid) return
     end if
-    call gauss_angles_iod(times3, obs_pos3, los3, mu, result, &
-        min_radius_m=r_min, max_radius_m=r_max, refine_iterations=n_ref)
-    result%triplet_obs_indices = idx3
+
+    ! Try shorter symmetric windows (~1d, 2d, 0.5d, 3d, 6h, 4d) around epoch_utc / mid / early anchors.
+    dt_targets = [86400.0_rk, 172800.0_rk, 43200.0_rk, 259200.0_rk, 21600.0_rk, 345600.0_rk]
+    anchors(1) = max(2_ik, n_ang / 4_ik)
+    anchors(2) = max(2_ik, n_ang / 2_ik)
+    anchors(3) = max(2_ik, min(n_ang - 1_ik, 1_ik + (n_ang - 2_ik) / 5_ik))
+    ! Prefer the observation closest to t_s = 0 (epoch_utc) as first anchor if distinct
+    best_d = huge(1.0_rk)
+    do k = 2_ik, n_ang - 1_ik
+      d_cur = abs(obs(ang_idx(k))%t_s)
+      if (d_cur < best_d) then
+        best_d = d_cur
+        anchors(1) = k
+      end if
+    end do
+
+    do ia = 1_ik, 3_ik
+      i2_pos = anchors(ia)
+      t_anchor = obs(ang_idx(i2_pos))%t_s
+      do it = 1_ik, size(dt_targets)
+        dt_try = dt_targets(it)
+        i1_pos = 0_ik; d1 = huge(1.0_rk)
+        do k = 1_ik, i2_pos - 1_ik
+          d_cur = abs((t_anchor - obs(ang_idx(k))%t_s) - dt_try)
+          if (d_cur < d1) then
+            d1 = d_cur
+            i1_pos = k
+          end if
+        end do
+        i3_pos = 0_ik; d3 = huge(1.0_rk)
+        do k = i2_pos + 1_ik, n_ang
+          d_cur = abs((obs(ang_idx(k))%t_s - t_anchor) - dt_try)
+          if (d_cur < d3) then
+            d3 = d_cur
+            i3_pos = k
+          end if
+        end do
+        if (i1_pos <= 0_ik .or. i3_pos <= 0_ik) cycle
+        if (obs(ang_idx(i2_pos))%t_s - obs(ang_idx(i1_pos))%t_s < 1800.0_rk) cycle
+        if (obs(ang_idx(i3_pos))%t_s - obs(ang_idx(i2_pos))%t_s < 1800.0_rk) cycle
+        call try_triplet([ang_idx(i1_pos), ang_idx(i2_pos), ang_idx(i3_pos)], try_res)
+        if (try_res%valid .and. try_res%speed_m_per_s < 2.5e4_rk) then
+          result = try_res
+          return
+        end if
+      end do
+    end do
+
+    ! Last resort for long arcs if no short-window triplet succeeded
+    if ((t_last - t_first) > 172800.0_rk) then
+      call try_triplet(idx3, result)
+    end if
+
+  contains
+
+    subroutine try_triplet(t_idx3, out_res)
+      integer(ik), intent(in) :: t_idx3(3)
+      type(angles_iod_result_t), intent(out) :: out_res
+      integer(ik) :: kk, jj
+      out_res = angles_iod_result_t()
+      do kk = 1_ik, 3_ik
+        jj = t_idx3(kk)
+        times3(kk) = obs(jj)%t_s
+        obs_pos3(:, kk) = obs(jj)%sta_gcrs
+        if (obs(jj)%kind == obs_kind_radec) then
+          los3(:, kk) = radec_to_unit_vector(obs(jj)%val(1) * apsis_deg_to_rad, &
+              obs(jj)%val(2) * apsis_deg_to_rad)
+        else
+          az_rad = obs(jj)%val(1) * apsis_deg_to_rad
+          el_rad = obs(jj)%val(2) * apsis_deg_to_rad
+          u_enu = [sin(az_rad) * cos(el_rad), cos(az_rad) * cos(el_rad), sin(el_rad)]
+          u_itrs = matmul(obs(jj)%sta_enu_itrs, u_enu)
+          ori = celestial_to_terrestrial_at_utc(obs(jj)%utc_epoch, eop_table)
+          if (.not. ori%has_value) then
+            out_res%status = iod_status_invalid_input
+            out_res%message = 'EOP transform failed converting AZEL observation to GCRS'
+            return
+          end if
+          los3(:, kk) = matmul(transpose(ori%rotation%matrix), u_itrs)
+        end if
+      end do
+      if (has_guess) then
+        call gauss_angles_iod(times3, obs_pos3, los3, mu, out_res, &
+            min_radius_m=r_min, max_radius_m=r_max, refine_iterations=n_ref, r_guess_m=r_guess_m)
+      else
+        call gauss_angles_iod(times3, obs_pos3, los3, mu, out_res, &
+            min_radius_m=r_min, max_radius_m=r_max, refine_iterations=n_ref)
+      end if
+      out_res%triplet_obs_indices = t_idx3
+    end subroutine try_triplet
   end subroutine angles_iod_from_apsis_obs
 
 end module apsis_angles_iod
