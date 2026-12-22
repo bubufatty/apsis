@@ -63,7 +63,11 @@ Full reproducibility package accompanying *Spin-Axis-Resolved Solar Radiation Pr
 ```bash
 cd examples/we0913a_spin_srp_od
 
-# 从 209 点原始测光 + 296 条天体测量 + 真 WGS84 穹顶 + BVH 3D-SRP 力表直接求解
+# 从统一表出发，零硬编码初值：
+#   Step 1: 209 点测光 -> 自转周期
+#   Step 2: 1 月 15–20 日 pseudo-MPEC 纯角度 Gauss IOD
+#   Step 3: Stage-1 apsis 定轨 (111 条 pseudo-MPEC Cannonball)
+#   Step 4: Stage-2 apsis 联合定轨 (全部 296 条观测 + BVH 3D-SRP 力表)
 # （可选模型：cannonball | free_cylinder | cz3c_eng | cz3c_eng_therm | falcon9_eng | falcon9_eng_therm）
 python run_we0913a_od.py --model cz3c_eng
 # 输出：runs/cz3c_eng/fit.solution.json, fit.residuals.csv, fit.forecast.csv
