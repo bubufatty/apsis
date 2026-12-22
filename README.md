@@ -8,7 +8,7 @@ A clean-room Modern Fortran (Fortran 2008+) precision orbit determination (OD) a
 
 > **AI Authorship Disclosure**: This engineering codebase (`Apsis`) was written with **Google Gemini** under the direction and verification of the repository maintainers.
 
-> **完整中文教程（Web GUI + 6 行极简 CLI + 全工况指南）**：请阅读 [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md)。
+> **Chinese User Guide** (Web GUI, minimal CLI, and workflow documentation): see [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
 
 ## Key Capabilities
 - **Integrators**: 14th-order Adams-Bashforth-Moulton / Stormer-Cowell (`apsis_ksg`) with compensated accumulation, plus 15th-order Gauss-Radau (`apsis_ias15`).
@@ -17,12 +17,12 @@ A clean-room Modern Fortran (Fortran 2008+) precision orbit determination (OD) a
 - **Cislunar Chain (`BCRS_REL`)**: 11-body DE430/DE442, EIH 1PN relativity, EGM2008 + GRGM1200A (DE440 Moon PA), Solar J2, Earth+Moon conical occultation SRP, and integer-minute `GCRS` (`--gcrs-output`) & `BCRS` exports.
 
 ## Requirements
-- **Python ≥ 3.9** (with `venv` / `pip`). All Python dependencies are listed in [`requirements.txt`](requirements.txt) (`numpy`, `scipy`, `matplotlib`, `astropy`, `pyerfa`, `sgp4`) and installed automatically into `.venv` by `deploy.py`.
-- **Fortran Compiler (only needed for `--build` / running OD from scratch)**: `gfortran` + `ar` (binutils) with OpenMP support.
+- **Python >= 3.9** (with `venv` / `pip`). All Python dependencies are listed in [`requirements.txt`](requirements.txt) (`numpy`, `scipy`, `matplotlib`, `astropy`, `pyerfa`, `sgp4`) and installed automatically into `.venv` by `deploy.py`.
+- **Fortran Compiler (for building `apsis` and running OD from scratch)**: `gfortran` + `ar` (binutils) with OpenMP support.
   - **Windows**: MSYS2 / MinGW-w64 UCRT64 (`gfortran`, `ar` on `PATH`).
   - **Linux (Ubuntu/Debian)**: `sudo apt install gfortran binutils python3-venv` (or use the Snap package in [`snap/`](snap/README.md)).
   - **macOS**: `brew install gcc`.
-- **External Data (not bundled, only needed for live OD / Fortran regression tests)**: DE430/DE442 ephemeris, EGM2008 / GRGM1200A gravity fields, and IERS leap-second / EOP tables pointed to via `--data-root` or `APSIS_DATA_ROOT`.
+- **External Data (not bundled; required for live OD and Fortran regression tests)**: DE430/DE442 ephemerides, GRGM1200A lunar gravity field, and DE440 Moon PA PCK. Download them directly from official NASA JPL NAIF / PDS Geosciences servers with `python deploy.py --fetch-data` (verified via SHA-256).
 - **Optional (3D SRP table rebuild only)**: Blender 4.4+ for re-running BVH ray tracing in `examples/we0913a_spin_srp_od/scripts/blender/`.
 
 ## One-Click Deploy & Verify
@@ -31,9 +31,9 @@ A clean-room Modern Fortran (Fortran 2008+) precision orbit determination (OD) a
 snapcraft && sudo snap install apsis_0.3.0_*.snap --dangerous
 apsis.verify-we0913a
 
-# Python venv deploy (creates .venv, installs root requirements.txt, verifies WE0913A)
-./deploy.sh        # Linux / macOS (creates .venv, installs deps, builds apsis, runs WE0913A verify)
-.\deploy.ps1       # Windows PowerShell
+# Python venv deploy (creates .venv, installs requirements.txt, builds apsis, runs WE0913A verify)
+./deploy.sh                                           # Linux / macOS
+.\deploy.ps1                                          # Windows PowerShell
 python deploy.py --fetch-data --build-tests --tests   # Full setup: download NASA kernels + build + 10 Fortran tests
 ```
 
@@ -48,7 +48,7 @@ python tools/run_regression.py
 # 3. Launch the zero-dependency cross-platform Web GUI
 python tools/apsis_gui.py
 
-# 4. Or run the 6-line minimal Sentinel-3A GNSS OD + 6-day forecast example from CLI
+# 4. Or run the minimal Sentinel-3A GNSS OD + 6-day forecast example from CLI
 python tools/apsis_run.py examples/job_s3a_minimal.json --output experiments/s3a_001
 ```
 
@@ -58,54 +58,52 @@ python tools/apsis_run.py examples/job_s3a_minimal.json --output experiments/s3a
 
 Full reproducibility package accompanying *Spin-Axis-Resolved Solar Radiation Pressure Orbit Determination of Lunar Impactor WE0913A* (Shen et al., 2026, submitted to *Advances in Space Research*). See [`examples/we0913a_spin_srp_od/README.md`](examples/we0913a_spin_srp_od/README.md) for directory structure, data schemas, and citations.
 
-#### 1. 真正从观测数据重新定轨、解算自转轴并预报（调用 `Apsis` 引擎）
-前置准备：已编译 `apsis` 并通过 `python deploy.py --fetch-data` 下载外部 NASA 星历/月球重力场。
+#### 1. End-to-End Orbit Determination & Spin-Axis Inversion (from raw observations)
+Prerequisites: compiled `apsis` binary and external NASA kernels (`python deploy.py --fetch-data`).
 ```bash
 cd examples/we0913a_spin_srp_od
 
-# 从统一表出发，零硬编码初值：
-#   Step 1: 209 点测光 -> 自转周期
-#   Step 2: 1 月 15–20 日 pseudo-MPEC 纯角度 Gauss IOD
-#   Step 3: Stage-1 apsis 定轨 (111 条 pseudo-MPEC Cannonball)
-#   Step 4: Stage-2 apsis 联合定轨 (全部 296 条观测 + BVH 3D-SRP 力表)
-# （可选模型：cannonball | free_cylinder | cz3c_eng | cz3c_eng_therm | falcon9_eng | falcon9_eng_therm）
+# Zero hardcoded state vector:
+#   Step 1: 209 photometric measurements (use_photometry=true) -> rotational period
+#   Step 2: Pure angles-only Gauss IOD + 2-body LS on Jan 15-20 pseudo-MPEC obs
+#   Step 3: Stage-1 Apsis OD (Cannonball on 111 Jan pseudo-MPEC obs)
+#   Step 4: Stage-2 Apsis joint OD (all 296 obs + selected BVH 3D-SRP force table)
+# Available models: cannonball | free_cylinder | cz3c_eng | cz3c_eng_therm | falcon9_eng | falcon9_eng_therm
 python run_we0913a_od.py --model cz3c_eng
-# 输出：runs/cz3c_eng/fit.solution.json, fit.residuals.csv, fit.forecast.csv
+# Outputs: runs/cz3c_eng/fit.solution.json, fit.residuals.csv, fit.forecast.csv
 ```
 
-#### 2. 独立绘图（Figures 1–6，与计算/定轨脚本完全分离）
+#### 2. Standalone Figure Reproduction (Figures 1-6, separate from OD/verification)
 ```bash
 cd examples/we0913a_spin_srp_od
 python scripts/reproduce_paper_figures.py
-# 输出至 ./reproduced_figures/
+# Outputs PDFs to ./reproduced_figures/
 ```
 
-#### 3. 零编译归档一致性核验（仅核对归档 JSON/CSV 与论文表格）
+#### 3. Zero-Compilation Consistency Verification (archived tables & benchmarks)
 ```bash
 cd examples/we0913a_spin_srp_od
 pip install -r requirements.txt
 python reproduce_we0913a.py
-# 加 --live-horizons 可同时实时抽检 NASA JPL Horizons API
+# Add --live-horizons to also spot-check the live NASA JPL Horizons API
 ```
 
-#### 3. 也可逐项单独运行验证脚本
-在 `examples/we0913a_spin_srp_od/` 目录下依次运行：
+Or run each verification script individually:
 ```bash
-# (1) 核验论文 Tables 1, 3, 4, 5, 6 与正式协方差椭圆（v7, N=296）
+# (1) Verify Tables 1, 3, 4, 5, 6 and formal covariance ellipses (v7, N=296)
 python scripts/verify_all_paper_tables.py
 
-# (2) 独立复算自转周期 (P_full = 179.805 s, R^2 = 0.890) 与前后不对称性
+# (2) Recompute spin period (P_full = 179.804 s, R^2 = 0.890) and fore-aft asymmetry
 python scripts/reproduce_period_photometry.py
 
-# (3) 独立核验 Blender BVH 3D-SRP 力表与解析平板自转圆柱体解的一致性
+# (3) Verify Blender BVH 3D-SRP force tables against the analytical spinning cylinder
 python scripts/verify_srp_tables.py
 
-# (4) 核验 4 望远镜真 WGS84 穹顶坐标下的 NASA JPL Horizons 独立基准
-#     加 --live-horizons 可实时抽检 Horizons API
+# (4) Verify the 4-dome true-WGS84 NASA JPL Horizons benchmark (add --live-horizons for API check)
 python scripts/verify_horizons_benchmark.py
 ```
 
-#### 4. 可选：重建三维模型与 BVH 光线追踪 SRP 力表（需 Blender 4.4+）
+#### 4. Optional: Rebuild 3D Meshes & Re-Run BVH Ray Tracing (Blender 4.4+)
 ```bash
 cd examples/we0913a_spin_srp_od
 blender --background --python scripts/blender/build_cz3c_stage3_blender.py
@@ -113,25 +111,25 @@ blender --background --python scripts/blender/convert_falcon9_blender.py
 blender --background --python scripts/blender/blender_raytrace_srp_table.py
 ```
 
-#### 5. 可选：编译 `Apsis` 引擎并获取外部星历/月球重力场
-若要从零编译并运行 `Apsis` Fortran 定轨/预报或 10 项回归测试，可在仓库根目录执行：
+#### 5. Optional: Fetch External NASA Kernels & Run Full Fortran Regression Suite
+From the repository root:
 ```bash
 python deploy.py --fetch-data --build-tests --tests
 ```
-`tools/fetch_data.py` 会直接从 NASA JPL NAIF / PDS Geosciences 官方源下载 `de430.bsp`、`de442s.bsp`、`gggrx_1200a_sha.tab`、`moon_pa_de440_200625.bpc` 并做 SHA-256 校验（不随仓库再分发第三方大二进制）。
+`tools/fetch_data.py` downloads `de430.bsp`, `de442s.bsp`, `gggrx_1200a_sha.tab`, and `moon_pa_de440_200625.bpc` directly from NASA JPL NAIF / PDS Geosciences with SHA-256 verification (third-party large binaries are not redistributed in this repository).
 
-#### 主要复现指标对照（True WGS84 Per-Dome, v7 `N=296`, 无 CF25, 兴隆 2.16 m 为 `XL216`）
+#### Key Quantitative Benchmarks (True WGS84 Per-Dome, v7 `N=296`, `CF25` excluded, Xinglong 2.16 m labeled `XL216`)
 
-| 模型 / 基准 | χ² / dof | 球面月球 LROC 误差 | SLDEM2015 DEM LROC 误差 |
+| Model / Benchmark | chi2 / dof | Spherical Moon LROC | SLDEM2015 DEM LROC |
 | :--- | :---: | :---: | :---: |
 | Cannonball SRP baseline | 505.27 / 584 | 6.125 km | 5.621 km |
 | Constant Sun-RTN empirical | 435.77 / 581 | 8.098 km | 7.534 km |
-| Free smooth spin-cylinder (`L/D ∈ [3,6]`) | 436.03–436.14 / 582 | 3.425–3.682 km | 2.948–3.214 km |
-| **Closed-loop 3D-SRP (CZ-3C Stage 3, 4 variants)** | 439.23–440.27 / 582 | **1.016–1.381 km** | **0.616–0.907 km** |
-| **Closed-loop 3D-SRP (Falcon 9 Stage 2, 4 variants)** | 439.17–440.76 / 582 | **1.406–1.630 km** | **1.497–1.766 km** |
+| Free smooth spin-cylinder (`L/D in [3,6]`) | 436.03-436.14 / 582 | 3.425-3.682 km | 2.948-3.214 km |
+| **Closed-loop 3D-SRP (CZ-3C Stage 3, 4 variants)** | 439.23-440.27 / 582 | **1.016-1.381 km** | **0.616-0.907 km** |
+| **Closed-loop 3D-SRP (Falcon 9 Stage 2, 4 variants)** | 439.17-440.76 / 582 | **1.406-1.630 km** | **1.497-1.766 km** |
 | **Independent `Apsis` validation vs. JPL Horizons** | 2022 CJ5 (`N=244`) | **1.94 m / 1.38 mas** | `<0.02 mas` inter-dome; `0.97 mm` 71 d round-trip |
 
-数据目录说明：`data/we0913a_unified_measurements.csv` 为**统一原始测量表**（共 326 行，通过 `use_astrometry` / `use_photometry` 质量标识筛选：天测 `296` 行 = `111` 条 Bill Gray 伪 MPEC + `185` 条国内四台望远镜 Gaia DR3；测光 `209` 行；含 `filter`、`mag_band`、`mag_gaia_g` 字段，不含 `CF25`，兴隆 2.16 m 为 `XL216`）。`data/we0913a_pseudo_mpec_jan2022.csv` 同时保留独立的 111 条 Bill Gray (Project Pluto) 伪 MPEC 原始归档。
+Data note: `data/we0913a_unified_measurements.csv` is the **single unified raw measurement table** (326 rows selected via `use_astrometry` and `use_photometry` quality flags: 296 astrometric = 111 Bill Gray pseudo-MPEC + 185 domestic Gaia DR3; 209 photometric; includes `filter`, `mag_band`, and `mag_gaia_g`, with `CF25` excluded and station labels `XL216`, `XL60`, `XIAOSUIHE`, `N87`). `data/we0913a_pseudo_mpec_jan2022.csv` also preserves the 111 public Bill Gray (Project Pluto) pseudo-MPEC observations as a standalone archive.
 
 ## License & Provenance
 Apsis original code is released under the MIT License (`LICENSE`). See `THIRD_PARTY_NOTICES.md` for bundled scientific libraries (IAU SOFA, Reference LAPACK, NRLMSIS 2.1) and external data notices.
