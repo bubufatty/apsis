@@ -74,7 +74,21 @@ Install the lightweight Python dependencies (`numpy`, `scipy`, `matplotlib`):
 pip install -r requirements.txt
 ```
 
-Run the full verification and figure reproduction suite:
+Run the calculation / table verification suite (standalone, does **not** use `apsis_run.py` or run plotting):
+
+```bash
+python reproduce_we0913a.py
+# Add --live-horizons to also spot-check the live NASA JPL Horizons API:
+# python reproduce_we0913a.py --live-horizons
+```
+
+Generate the paper figures separately (Figures 1–6 into `./reproduced_figures/`):
+
+```bash
+python scripts/reproduce_paper_figures.py
+```
+
+Or run the individual verification scripts one by one:
 
 ```bash
 # 1. Verify all manuscript tables (Tables 1, 3, 4, 5, 6) & formal covariance ellipses

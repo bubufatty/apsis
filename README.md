@@ -60,17 +60,26 @@ Full reproducibility package accompanying *Spin-Axis-Resolved Solar Radiation Pr
 
 > **零编译即可完整复现论文图表**：下面步骤 1–3 仅依赖 Python（`numpy`, `scipy`, `matplotlib`），无需编译 Fortran 引擎，也无需下载大型外部星历。
 
-#### 1. 安装依赖（或使用一键脚本）
+#### 1. 安装依赖并运行表格/基准验证（极简独立脚本，不依赖 `apsis_run.py`，不含绘图）
 ```bash
-# 方式 A：使用根目录一键脚本（跳过 Fortran 编译，直接验证论文表格）
-python deploy.py --skip-build
-
-# 方式 B：仅针对该示例安装依赖
 cd examples/we0913a_spin_srp_od
 pip install -r requirements.txt
+
+# 仅运行数值与表格核验（Tables 1/3/4/5/6、自转周期、3D-SRP 力表、JPL Horizons 基准）
+python reproduce_we0913a.py
+
+# 加 --live-horizons 同时实时抽检 NASA JPL Horizons API
+python reproduce_we0913a.py --live-horizons
 ```
 
-#### 2. 逐项验证论文表格、物理结果与基准
+#### 2. 独立绘图（Figures 1–6，与计算/核验脚本分离）
+```bash
+cd examples/we0913a_spin_srp_od
+python scripts/reproduce_paper_figures.py
+# 输出至 ./reproduced_figures/
+```
+
+#### 3. 也可逐项单独运行验证脚本
 在 `examples/we0913a_spin_srp_od/` 目录下依次运行：
 ```bash
 # (1) 核验论文 Tables 1, 3, 4, 5, 6 与正式协方差椭圆（v7, N=296）
@@ -85,15 +94,6 @@ python scripts/verify_srp_tables.py
 # (4) 核验 4 望远镜真 WGS84 穹顶坐标下的 NASA JPL Horizons 独立基准
 #     加 --live-horizons 可实时抽检 Horizons API
 python scripts/verify_horizons_benchmark.py
-```
-
-#### 3. 复现论文图件（Figures 1–6）
-```bash
-# 在 examples/we0913a_spin_srp_od/ 下运行，输出至 ./reproduced_figures/
-python scripts/reproduce_paper_figures.py
-
-# 或通过根目录一键脚本直接出图
-python deploy.py --figures --skip-pip --skip-build --skip-verify
 ```
 
 #### 4. 可选：重建三维模型与 BVH 光线追踪 SRP 力表（需 Blender 4.4+）
