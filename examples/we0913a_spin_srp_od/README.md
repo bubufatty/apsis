@@ -49,7 +49,10 @@ examples/we0913a_spin_srp_od/
 │   ├── summary_v7_od.json                         # v7 unified Gaia DR3 OD summary (Cannonball, Sun-RTN, Cylinder, 3D-SRP)
 │   ├── sldem2015_impacts_v7.json                  # SLDEM2015 lunar DEM impact coordinates & offsets (v7, N=296)
 │   ├── covariance_ellipses.json                   # Propagated 7x7 and 9x9 lunar impact formal error ellipses
-│   ├── solutions/                                 # Full Apsis JSON solutions (parameters & formal covariance)
+│   ├── receipt_repro_current.json                 # Fresh verified receipt for run_we0913a_od.py against current repo files
+│   ├── receipt_core.json                          # Archived v6 execution receipt (2026-12-20; see Provenance Note below)
+│   ├── receipt_closed_loop.json                   # Archived v6 execution receipt (2026-12-20; see Provenance Note below)
+│   ├── solutions/                                 # Full Apsis JSON solutions (epoch 2022-01-27T16:34:06.496 UTC)
 │   ├── residuals/                                 # Per-observation post-fit astrometric residual CSVs (Table 5, Fig. 2)
 │   ├── forecasts/we0913a_48d_gcrs.csv             # 48-day geocentric GCRS trajectory (Fig. 1)
 │   └── spin_scan/gc_scan_295.json                 # 1D great-circle chi^2(psi) scan (Fig. 4a)
@@ -129,17 +132,34 @@ blender --background --python scripts/blender/blender_raytrace_srp_table.py
 
 ---
 
+## Epoch & Receipt Provenance Notes (Audit Reference)
+
+### Reference Epoch Difference
+- Archived solutions under `results/solutions/*.solution.json` are referenced to the full-arc midpoint **`2022-01-27T16:34:06.496 UTC`** (`initial_state_source: "apsis_run"`).
+- `run_we0913a_od.py` starts from **zero initial state** using native Fortran Gauss angles-only IOD on the January 15–20 `pseudo-MPEC` arc, so its reference epoch is the January-arc midpoint **`2022-01-18T17:59:46.003 UTC`**.
+- Both representations describe the exact same physical trajectory and yield identical `chi2 / dof` (`439.2258 / 582` vs. archived `439.2263 / 582`), post-fit RMS (`0.6701"`), spin axis (`RA 44.949° ± 3.192°`, `Dec 48.950° ± 4.535°`), and Xinglong time bias (`18.658 s ± 0.315 s`).
+
+### Archived v6 Receipts vs. Current Verified Receipt
+- `results/receipt_repro_current.json` is a fresh execution receipt recorded via `tools/run_with_receipt.py` directly against the **current repository files** (`data/we0913a_unified_measurements.csv`, `data/stations/we0913a_stations_wgs84.csv`, `data/photometry/valley_photometry_wgs84_cz3c.json`, `models_3d/srp_tables/cz3c_eng_preset_srp.csv`).
+- The earlier `results/receipt_core.json`, `results/receipt_closed_loop.json`, and `data/validation/receipt_clean.json` are preserved unmodified from the pre-publication **v6 run (`2026-12-20`)** for historical provenance. Their SHA-256 differences relative to the current files are expected and explained by subsequent packaging cleanup:
+  1. **`data/stations/we0913a_stations_wgs84.csv`** — Station labels renamed from MPC code `327` → `XL216` and `CHANGCHUN` → `XIAOSUIHE` (identical Cartesian coordinates).
+  2. **`data/photometry/valley_photometry_wgs84_cz3c.json` & `valley_photometry_wgs84_falcon9.json`** — Station labels renamed (`CHANGCHUN` → `XIAOSUIHE`, `changchun20220207` → `xiaosuihe20220207`); numerical values unchanged.
+  3. **`v4_xl60_strict\cislunar_obs_v4_xl60.csv` → `data/we0913a_unified_measurements.csv`** — Separate astrometry and photometry tables consolidated into a single unified CSV selected via `use_astrometry` / `use_photometry` flags (v7, `N=296` astrometry / `209` photometry).
+  4. The 3 Blender BVH 3D-SRP force tables in `receipt_core.json` (`cz3c_eng_preset_srp.csv`, `cz3c_phot_opt_srp.csv`, `falcon9_phot_opt_srp.csv`) are byte-for-byte unchanged and match their original SHA-256 digests.
+
+---
+
 ## Data Provenance & Attribution
 
-The 295 quality-screened optical astrometric observations in `data/astrometry/we0913a_od_295obs.csv` comprise two clearly labeled components (see [`data/README.md`](data/README.md) for full schemas):
+The 296 quality-screened optical astrometric observations (`use_astrometry=true`) in `data/we0913a_unified_measurements.csv` comprise two clearly labeled components (see [`data/README.md`](data/README.md) for full schemas):
 
-1. **184 Chinese four-telescope Gaia DR3 observations (2022 Feb 6–8, acquired and reduced by the authors)**:
+1. **185 domestic four-telescope Gaia DR3 observations (2022 Feb 6–8, acquired and reduced by the authors)**:
    - Xinglong 2.16 m (`XL216`, NAOC): 72 positions (`group = xinglong20220206`)
-   - Xinglong 60 cm (`XL60`, NAOC): 51 positions (`group = xinglong20220207`)
+   - Xinglong 60 cm (`XL60`, NAOC): 52 positions (`group = xinglong20220207`)
    - Xiaosuihe 1.2 m (`XIAOSUIHE`, Changchun Observatory / NAOC): 12 positions (`group = xiaosuihe20220207`)
    - Nanshan 1 m NOWT (`N87`, XAO/NAOC): 49 positions (`group = nanshan_1m20220208`)
 2. **111 public optical anchor observations (2022 Jan 15–20, `group = pseudo-MPEC`)**:
-   - **Original source**: Public optical astrometry compiled by **Bill Gray (Project Pluto)** in the WE0913A pseudo-MPEC archive (<https://www.projectpluto.com/temp/dscovr.htm>), contributed by eight MPC-coded observatories (`104`, `204`, `718`, `970`, `C95`, `J57`, `J95`, `K19`, `L34`). Included solely to enable one-command end-to-end verification of the 295-observation orbit determination baseline; please cite Gray (2022) and the respective contributing observers when reusing these 111 January positions.
+   - **Original source**: Public optical astrometry compiled by **Bill Gray (Project Pluto)** in the WE0913A pseudo-MPEC archive (<https://www.projectpluto.com/temp/dscovr.htm>), contributed by nine MPC-coded observatories (`104`, `204`, `718`, `970`, `C95`, `J57`, `J95`, `K19`, `L34`). Also preserved standalone as `data/we0913a_pseudo_mpec_jan2022.csv`. Please cite Gray (2022) and the respective contributing observers when reusing these 111 January positions.
 3. **Falcon 9 Stage 2 base 3D mesh**:
    - `models_3d/falcon9_stage2/falcon9-stage2.glb` is redistributed from the open-source **Space Radar** project under the MIT License (`models_3d/LICENSE_SPACERADAR_MIT.txt`), adapted with six aerospace engineering PBR surface classes for symmetric comparison with our Blender-constructed CZ-3C Stage 3 mesh.
 

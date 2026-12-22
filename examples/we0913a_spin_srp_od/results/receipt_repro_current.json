@@ -1,0 +1,55 @@
+{
+  "schema": "apsis-process-receipt-1",
+  "started_at_utc": "2026-12-22T09:17:43.325691+00:00",
+  "command": [
+    "python",
+    "examples\\we0913a_spin_srp_od\\run_we0913a_od.py",
+    "--model",
+    "cz3c_eng",
+    "--output",
+    "C:\\Users\\bubuf\\AppData\\Local\\Temp\\we0913a_fresh_run",
+    "--forecast-days",
+    "0.0"
+  ],
+  "cwd": "D:\\orbits\\apsis",
+  "timeout_seconds": null,
+  "status": "succeeded",
+  "production_certified": false,
+  "timing_scope": "one command including its children; not inferred OD/forecast stage times",
+  "host": "AMD5950X",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "inputs": [
+    {
+      "path": "D:\\orbits\\apsis\\examples\\we0913a_spin_srp_od\\data\\we0913a_unified_measurements.csv",
+      "sha256": "80ae7b324f37720ef8700d5228a84b2586a743de12edcb78f75d835d6c36c373"
+    },
+    {
+      "path": "D:\\orbits\\apsis\\examples\\we0913a_spin_srp_od\\data\\stations\\we0913a_stations_wgs84.csv",
+      "sha256": "bcad40307a128f57a170a715e879ef12fe02f33e02d5d9b57fb922c62fc79501"
+    },
+    {
+      "path": "D:\\orbits\\apsis\\examples\\we0913a_spin_srp_od\\data\\photometry\\valley_photometry_wgs84_cz3c.json",
+      "sha256": "c4e772eb5429387fd52a5a08400321b76644a2e1222809bb584d92b9093f4962"
+    },
+    {
+      "path": "D:\\orbits\\apsis\\examples\\we0913a_spin_srp_od\\models_3d\\srp_tables\\cz3c_eng_preset_srp.csv",
+      "sha256": "78a63d087f88fbd7cb5238082175f74a1c88df465f75c5d170fd9f4909140932"
+    }
+  ],
+  "input_inventory_complete": false,
+  "environment": {},
+  "source": {
+    "repository": "D:\\orbits\\apsis",
+    "head": "3c83a357a66fcdc00afe14938e907fc02e71216a",
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "snapshot_complete": false,
+    "note": "tracked diff digest excludes untracked files; explicit --input hashes supplement it"
+  },
+  "recorder_sha256": "96f8dc7b4c5bebea3b783c5094198f2e1175c9b72526958a77265bb8988d18b5",
+  "preparation_seconds": 0.24585120007395744,
+  "pid": 404,
+  "returncode": 0,
+  "command_seconds": 168.3955756998621,
+  "finished_at_utc": "2026-12-22T09:20:31.969597+00:00",
+  "total_seconds": 168.64393140003085
+}
